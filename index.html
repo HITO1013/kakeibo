@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="家計">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>家計とライフプラン</title>
+<style>
+:root{--navy:#1f3a5f;--txt:#262626;--sub:#6b7280;--line:#d9dde3;--bg:#f4f5f7;--red:#c0392b;--head:#eef1f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+header h1{margin:0;font-size:17px;font-weight:700}
+main{padding:10px 12px calc(env(safe-area-inset-bottom) + 80px)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:12px 0 13px;font-size:14px;color:var(--sub);font-family:inherit}
+nav.tabs button.on{color:var(--navy);font-weight:700;box-shadow:inset 0 3px 0 var(--navy)}
+section.box{background:#fff;border:1px solid var(--line);border-radius:4px;margin-bottom:12px}
+section.box h2{margin:0;font-size:14px;font-weight:700;padding:9px 12px;background:var(--head);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+section.box h2 small{font-weight:400;color:var(--sub);font-size:12px}
+.row{display:flex;align-items:center;padding:6px 12px;border-bottom:1px solid #eceef1;min-height:46px}
+.row:last-child{border-bottom:0}
+.row label{flex:1;font-size:15px}
+.row .note{display:block;font-size:11px;color:var(--sub)}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)}
+input.amt{width:130px;text-align:right;border:1px solid var(--line);border-radius:3px;padding:7px 8px;background:#fff}
+input.amt:focus,input.txt:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:-1px}
+input.sm{width:90px}
+input.txt{border:1px solid var(--line);border-radius:3px;padding:7px 8px;width:100%}
+.unit{width:34px;font-size:12px;color:var(--sub);padding-left:5px}
+button.add{margin-left:6px;width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:3px;font-size:20px;color:var(--navy);line-height:1}
+.btn{display:inline-block;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:3px;padding:10px 14px;font-size:15px;font-family:inherit}
+.btn.sub{background:#fff;color:var(--navy)}
+.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
+.btn.full{display:block;width:100%;margin-top:8px}
+.btns{padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.monthbar button{border:1px solid var(--line);background:#fff;border-radius:3px;width:44px;height:38px;font-size:18px;color:var(--navy)}
+.monthbar .m{font-size:18px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #eceef1;padding:7px 8px;text-align:right;white-space:nowrap}
+th{background:var(--head);font-weight:700;color:#333;font-size:12px}
+td.l,th.l{text-align:left}
+td.neg{color:var(--red)}
+tr.hl td{background:#f7f9fc;font-weight:700}
+.scroll{overflow-x:auto}
+.sumtbl td{font-size:16px;padding:9px 12px}
+.sumtbl td.l{font-size:14px}
+.muted{color:var(--sub);font-size:12px;padding:8px 12px}
+.chart{padding:8px 4px 4px}
+details summary{list-style:none;cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+details summary h2::after{content:"開く";font-size:12px;font-weight:400;color:var(--navy)}
+details[open] summary h2::after{content:"閉じる"}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .in{background:#fff;width:100%;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px);border-radius:4px 4px 0 0}
+.sheet h3{margin:0 0 10px;font-size:16px}
+.sheet .big{width:100%;font-size:22px;text-align:right;padding:10px;border:1px solid var(--line);border-radius:3px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:9px 14px;border-radius:3px;font-size:13px;display:none;z-index:30}
+.warn{background:#fff6e5;border:1px solid #f0d9a8;color:#6b4e16;font-size:13px;padding:9px 12px;border-radius:3px;margin-bottom:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">記入</h1></header>
+<main>
+  <!-- 記入 -->
+  <div id="p-input">
+    <div class="monthbar"><button id="mPrev">‹</button><span class="m" id="mLabel"></span><button id="mNext">›</button></div>
+    <section class="box"><table class="sumtbl"><tbody>
+      <tr><td class="l">収入</td><td id="sInc"></td></tr>
+      <tr><td class="l">支出</td><td id="sExp"></td></tr>
+      <tr class="hl"><td class="l">収支</td><td id="sNet"></td></tr>
+    </tbody></table></section>
+    <section class="box"><h2>収入<small>円</small></h2><div id="incRows"></div></section>
+    <section class="box"><h2>支出<small>円・＋で足していく</small></h2><div id="expRows"></div>
+      <div class="btns"><button class="btn sub" id="copyPrev">先月と同じ金額を入れる（空欄だけ）</button></div></section>
+    <section class="box"><h2>月末の残高<small>円</small></h2>
+      <div class="row"><label>貯金</label><input class="amt" inputmode="numeric" id="bCash"></div>
+      <div class="row"><label>投資</label><input class="amt" inputmode="numeric" id="bInv"></div>
+    </section>
+    <section class="box"><h2>メモ</h2><div style="padding:8px 12px"><textarea id="memo" rows="3" class="txt"></textarea></div></section>
+  </div>
+
+  <!-- 推移 -->
+  <div id="p-trend" class="hidden">
+    <section class="box"><h2>月ごとの収支<small>円</small></h2><div class="chart" id="trendChart"></div><div class="scroll"><table id="trendTbl"></table></div></section>
+    <section class="box"><h2>項目ごとの月平均<small>記入した月だけで計算</small></h2><div class="scroll"><table id="avgTbl"></table></div></section>
+  </div>
+
+  <!-- 見通し -->
+  <div id="p-plan" class="hidden">
+    <section class="box"><h2>見通し<small>万円</small></h2><table class="sumtbl" id="planSum"></table></section>
+    <section class="box"><h2>資産の動き<small>万円</small></h2><div class="chart" id="planChart"></div></section>
+    <section class="box"><h2>実績を反映</h2>
+      <div class="muted">記入した月の平均を「生活費」に、いちばん新しい月の残高を「今の貯金・投資」に入れます。家賃・車・ローン・子どもは除きます。</div>
+      <div class="btns"><button class="btn" id="applyActual">実績を見通しに反映する</button></div>
+    </section>
+    <section class="box"><h2>予定のイベント<small>万円・出ていくお金はマイナス</small></h2>
+      <div id="evRows"></div>
+      <div class="row"><input class="amt sm" inputmode="numeric" id="evAge" placeholder="何歳"><input class="txt" id="evName" placeholder="内容（例：車の買い替え）" style="margin:0 6px"><input class="amt sm" inputmode="numeric" id="evAmt" placeholder="-300"></div>
+      <div class="btns"><button class="btn sub" id="evAdd">イベントを足す</button></div>
+    </section>
+    <div id="planForm"></div>
+    <section class="box"><h2>年ごとの表<small>万円</small></h2><div class="scroll"><table id="planTbl"></table></div></section>
+  </div>
+
+  <!-- 設定 -->
+  <div id="p-set" class="hidden">
+    <div class="warn" id="bkWarn"></div>
+    <section class="box"><h2>バックアップ</h2>
+      <div class="muted">数字はこのiPhoneの中だけに保存しています。機種変更や消えたときのために、月に1回はバックアップを作って「ファイル」アプリかiCloud Driveに保存してください。</div>
+      <div class="btns"><button class="btn" id="bkMake">バックアップを作る</button><label class="btn sub">バックアップから戻す<input type="file" id="bkLoad" accept="application/json,.json" class="hidden"></label></div>
+    </section>
+    <section class="box"><h2>収入の項目</h2><div id="catInc"></div>
+      <div class="row"><input class="txt" id="newInc" placeholder="新しい項目"><button class="add" id="addInc">＋</button></div></section>
+    <section class="box"><h2>支出の項目<small>見通しでの扱い</small></h2><div id="catExp"></div>
+      <div class="row"><input class="txt" id="newExp" placeholder="新しい項目"><button class="add" id="addExp">＋</button></div></section>
+    <section class="box"><h2>はじめの設定</h2><div class="btns"><button class="btn sub" id="reSetup">家族と固定費を入れ直す</button></div></section>
+    <section class="box"><h2>全部消す</h2><div class="btns"><button class="btn danger" id="wipe">記入した数字をすべて消す</button></div></section>
+  </div>
+</main>
+
+<nav class="tabs">
+  <button data-p="input" class="on">記入</button><button data-p="trend">推移</button><button data-p="plan">見通し</button><button data-p="set">設定</button>
+</nav>
+
+<div class="sheet" id="addSheet"><div class="in">
+  <h3 id="addTitle"></h3>
+  <input class="big" inputmode="numeric" id="addVal" placeholder="0">
+  <div class="muted" style="padding-left:0">マイナスを付けると引きます</div>
+  <div style="display:flex;gap:8px;margin-top:6px"><button class="btn sub" style="flex:1" id="addCancel">やめる</button><button class="btn" style="flex:2" id="addOk">足す</button></div>
+</div></div>
+
+<div class="sheet" id="setupSheet"><div class="in" style="max-height:92vh;overflow:auto">
+  <h3>はじめの設定</h3>
+  <div class="muted" style="padding-left:0">見通しの計算に使います。あとから「見通し」で直せます。</div>
+  <div id="setupRows"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sub" style="flex:1" id="setupLater">あとで</button><button class="btn" style="flex:2" id="setupOk">保存する</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const KEY = 'kakeibo_v1';
+const $ = id => document.getElementById(id);
+const KINDS = {life:'生活費', rent:'家賃', car:'車', loan:'ローン', edu:'子ども'};
+const DEF_PLAN = {
+  base: new Date().getFullYear(), me: 35, sp: 33, ch: 5,
+  incMe: 30, incSp: 0, raise: 0, retMe: 65, retSp: 65, penMe: 16, penSp: 6, penAge: 65,
+  rent: 8, car: 0, carEnd: 80, loan: 0, loanY: 0, life: 20, lifeDn: 3, indep: 23, infl: 1,
+  cash0: 0, inv0: 0, tsumi: 5, rate: 3,
+  edu: [[0,'未就学',0],[7,'小学校',35],[13,'中学校',54],[16,'高校',60],[19,'大学',150],[23,'独立',0]],
+  events: []
+};
+function defState(){
+  return {
+    v: 1, setup: false, lastBk: 0, m: {},
+    cats: {
+      inc: [{id:'me',n:'本人の手取り'},{id:'sp',n:'配偶者の手取り'},{id:'ex',n:'臨時収入'}],
+      exp: [{id:'rent',n:'家賃',k:'rent'},{id:'car',n:'車',k:'car'},{id:'loan',n:'銀行ローン',k:'loan'},
+        {id:'food',n:'食費',k:'life'},{id:'eat',n:'外食',k:'life'},{id:'util',n:'光熱費',k:'life'},{id:'tel',n:'通信費',k:'life'},
+        {id:'ins',n:'保険',k:'life'},{id:'daily',n:'日用品',k:'life'},{id:'kid',n:'子ども（教育・習い事）',k:'edu'},
+        {id:'med',n:'医療',k:'life'},{id:'wear',n:'服・美容',k:'life'},{id:'fun',n:'交際・レジャー',k:'life'},
+        {id:'poc',n:'こづかい',k:'life'},{id:'oth',n:'その他',k:'life'}]
+    },
+    plan: JSON.parse(JSON.stringify(DEF_PLAN))
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || defState(); } catch(e) { S = defState(); }
+S.plan = Object.assign(JSON.parse(JSON.stringify(DEF_PLAN)), S.plan || {});
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+// ---------- 共通 ----------
+const yen = v => (v==null||v==='') ? '' : Math.round(v).toLocaleString('ja-JP');
+const man = v => (Math.round(v)).toLocaleString('ja-JP');
+const num = s => { if (s==null) return null; s = String(s).replace(/[,，\s円]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[−ー－]/g,'-'); if (s===''||s==='-') return null; const n = Number(s); return isFinite(n) ? n : null; };
+const negCls = v => v < 0 ? ' class="neg"' : '';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',1800); }
+const ymNow = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const ymAdd = (ym,k) => { let [y,m]=ym.split('-').map(Number); m+=k; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return y+'-'+String(m).padStart(2,'0'); };
+const ymLabel = ym => { const [y,m]=ym.split('-'); return y+'年'+Number(m)+'月'; };
+const getM = ym => S.m[ym] || (S.m[ym] = {i:{}, e:{}, cash:null, inv:null, memo:''});
+const sumObj = o => Object.values(o||{}).reduce((a,b)=>a+(Number(b)||0),0);
+const hasData = mo => mo && (Object.keys(mo.i).length || Object.keys(mo.e).length || mo.cash!=null || mo.inv!=null);
+function bindAmt(el, get, set){
+  el.value = yen(get());
+  el.addEventListener('focus', ()=>{ const v=get(); el.value = v==null?'':String(v); setTimeout(()=>el.select(),0); });
+  el.addEventListener('blur', ()=>{ set(num(el.value)); el.value = yen(get()); });
+}
+
+// ---------- タブ ----------
+const TITLES = {input:'記入', trend:'推移', plan:'見通し', set:'設定'};
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.p)));
+function showTab(p){
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.p===p));
+  for (const k in TITLES) $('p-'+k).classList.toggle('hidden', k!==p);
+  $('ttl').textContent = TITLES[p];
+  ({input:renderInput, trend:renderTrend, plan:renderPlan, set:renderSet})[p]();
+  window.scrollTo(0,0);
+}
+
+// ---------- 記入 ----------
+let cur = ymNow();
+$('mPrev').onclick = () => { cur = ymAdd(cur,-1); renderInput(); };
+$('mNext').onclick = () => { cur = ymAdd(cur,1); renderInput(); };
+function updSum(){
+  const mo = S.m[cur] || {i:{},e:{}};
+  const i = sumObj(mo.i), e = sumObj(mo.e);
+  $('sInc').textContent = yen(i)+' 円'; $('sExp').textContent = yen(e)+' 円';
+  $('sNet').textContent = yen(i-e)+' 円'; $('sNet').style.color = i-e<0 ? 'var(--red)' : '';
+}
+function setVal(kind, id, v){ const mo=getM(cur); if (v==null) delete mo[kind][id]; else mo[kind][id]=v; save(); updSum(); }
+function renderInput(){
+  $('mLabel').textContent = ymLabel(cur);
+  const mo = S.m[cur] || {i:{},e:{},cash:null,inv:null,memo:''};
+  const build = (wrap, list, kind, plus) => {
+    wrap.innerHTML = '';
+    list.forEach(c => {
+      const r = document.createElement('div'); r.className='row';
+      r.innerHTML = '<label>'+esc(c.n)+'</label><input class="amt" inputmode="numeric">' + (plus?'<button class="add">＋</button>':'');
+      const inp = r.querySelector('input');
+      bindAmt(inp, ()=> (S.m[cur]||{})[kind] ? S.m[cur][kind][c.id] : null, v => setVal(kind, c.id, v));
+      if (plus) r.querySelector('button').onclick = () => openAdd(c, inp);
+      wrap.appendChild(r);
+    });
+  };
+  build($('incRows'), S.cats.inc, 'i', false);
+  build($('expRows'), S.cats.exp, 'e', true);
+  bindAmt2($('bCash'), 'cash'); bindAmt2($('bInv'), 'inv');
+  $('memo').value = mo.memo || '';
+  updSum();
+}
+function bindAmt2(el, f){
+  const n = el.cloneNode(true); el.replaceWith(n);
+  bindAmt(n, ()=> (S.m[cur]||{})[f] ?? null, v => { getM(cur)[f]=v; save(); });
+}
+$('memo').addEventListener('input', e => { getM(cur).memo = e.target.value; save(); });
+$('copyPrev').onclick = () => {
+  let p = ymAdd(cur,-1), n = 0; while (n<24 && !hasData(S.m[p])) { p = ymAdd(p,-1); n++; }
+  const pm = S.m[p]; if (!hasData(pm)) { toast('前の月の記入がありません'); return; }
+  const mo = getM(cur); let c = 0;
+  for (const k of ['i','e']) for (const id in pm[k]) if (mo[k][id]==null) { mo[k][id]=pm[k][id]; c++; }
+  save(); renderInput(); toast(ymLabel(p)+'から'+c+'項目入れました');
+};
+let addCtx = null;
+function openAdd(c, inp){ addCtx={c,inp}; $('addTitle').textContent = c.n+'に足す'; $('addVal').value=''; $('addSheet').classList.add('on'); setTimeout(()=>$('addVal').focus(),50); }
+$('addCancel').onclick = () => $('addSheet').classList.remove('on');
+$('addOk').onclick = () => {
+  const v = num($('addVal').value); if (v==null) { $('addSheet').classList.remove('on'); return; }
+  const mo = getM(cur); const nv = (mo.e[addCtx.c.id]||0) + v;
+  setVal('e', addCtx.c.id, nv); addCtx.inp.value = yen(nv);
+  $('addSheet').classList.remove('on'); toast(addCtx.c.n+' '+yen(nv)+' 円');
+};
+
+// ---------- 推移 ----------
+function monthsWithData(){ return Object.keys(S.m).filter(k=>hasData(S.m[k])).sort(); }
+function renderTrend(){
+  const ms = monthsWithData().slice(-12);
+  if (!ms.length) { $('trendChart').innerHTML='<div class="muted">まだ記入がありません</div>'; $('trendTbl').innerHTML=''; $('avgTbl').innerHTML=''; return; }
+  const rows = ms.map(k => { const mo=S.m[k]; const i=sumObj(mo.i), e=sumObj(mo.e); const a = (mo.cash==null&&mo.inv==null)?null:(mo.cash||0)+(mo.inv||0); return {k,i,e,n:i-e,a}; });
+  $('trendChart').innerHTML = barChart(rows.map(r=>({x:Number(r.k.slice(5))+'月', y:r.n})));
+  $('trendTbl').innerHTML = '<tr><th class="l">月</th><th>収入</th><th>支出</th><th>収支</th><th>貯金＋投資</th></tr>' +
+    rows.slice().reverse().map(r=>'<tr><td class="l">'+ymLabel(r.k)+'</td><td>'+yen(r.i)+'</td><td>'+yen(r.e)+'</td><td'+negCls(r.n)+'>'+yen(r.n)+'</td><td>'+(r.a==null?'-':yen(r.a))+'</td></tr>').join('');
+  const last = S.m[ms[ms.length-1]];
+  const avg = (kind,id) => { const vs = ms.map(k=>S.m[k][kind][id]).filter(v=>v!=null); return vs.length ? vs.reduce((a,b)=>a+b,0)/vs.length : null; };
+  let h = '<tr><th class="l">項目</th><th>月平均</th><th>'+Number(ms[ms.length-1].slice(5))+'月</th></tr>';
+  S.cats.exp.forEach(c => { const a=avg('e',c.id); if (a==null) return; h += '<tr><td class="l">'+esc(c.n)+'</td><td>'+yen(a)+'</td><td>'+yen(last.e[c.id])+'</td></tr>'; });
+  $('avgTbl').innerHTML = h;
+}
+function barChart(pts){
+  const W=340,H=150,pl=44,pb=20,pt=8; const max=Math.max(1,...pts.map(p=>Math.abs(p.y)));
+  const hasNeg = pts.some(p=>p.y<0); const lo = hasNeg ? -max : 0;
+  const yS = v => pt + (H-pt-pb) * (1 - (v-lo)/(max-lo)); const bw = (W-pl-6)/pts.length;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block">';
+  [max, hasNeg?0:max/2, lo].forEach(v=>{ s+='<line x1="'+pl+'" x2="'+(W-4)+'" y1="'+yS(v)+'" y2="'+yS(v)+'" stroke="#e5e7eb"/><text x="'+(pl-4)+'" y="'+(yS(v)+4)+'" font-size="10" text-anchor="end" fill="#6b7280">'+Math.round(v/10000)+'万</text>'; });
+  pts.forEach((p,i)=>{ const x=pl+i*bw+bw*0.18, y0=yS(0), y1=yS(p.y); s+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+(bw*0.64)+'" height="'+Math.max(1,Math.abs(y1-y0))+'" fill="'+(p.y<0?'#c0392b':'#1f3a5f')+'"/><text x="'+(x+bw*0.32)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="#6b7280">'+p.x+'</text>'; });
+  return s+'</svg>';
+}
+
+// ---------- 見通し ----------
+function simulate(P){
+  const out = []; let cash = +P.cash0||0, inv = +P.inv0||0; const n = 90 - P.me;
+  const eduOf = a => { let r = P.edu[0]; P.edu.forEach(e=>{ if (a>=e[0]) r=e; }); return r; };
+  for (let y=1; y<=n; y++){
+    const age=P.me+y, sa=P.sp+y, ca=P.ch+y, g=Math.pow(1+P.raise/100,y-1), f=Math.pow(1+P.infl/100,y-1);
+    const inc = (age<P.retMe?P.incMe*12*g:0) + (sa<P.retSp?P.incSp*12*g:0) + (age>=P.penAge?P.penMe*12:0) + (sa>=P.penAge?P.penSp*12:0);
+    const ev = P.events.filter(e=>e.age===age).reduce((a,e)=>a+e.amt,0);
+    const ed = eduOf(ca);
+    const exp = P.rent*12 + (age<=P.carEnd?P.car*12:0) + (y<=P.loanY?P.loan*12:0) + (P.life-(ca>=P.indep?P.lifeDn:0))*12*f + ed[2];
+    const net = inc + ev - exp; const put = age<P.retMe ? P.tsumi*12 : 0;
+    cash += net - put; inv = inv*(1+P.rate/100) + put;
+    out.push({year:P.base+y, age, ca, stage:ed[1], inc:inc+Math.max(ev,0), exp:exp-Math.min(ev,0), net, cash, inv, tot:cash+inv, ev:P.events.filter(e=>e.age===age).map(e=>e.name).join('・')});
+  }
+  return out;
+}
+const PLAN_FIELDS = [
+  ['家族', [['me','本人の今の年齢','歳'],['sp','配偶者の今の年齢','歳'],['ch','子どもの今の年齢','歳'],['base','基準の年','年','この年の年齢として計算']]],
+  ['収入', [['incMe','本人の手取り（月）','万円'],['incSp','配偶者の手取り（月）','万円'],['raise','手取りの伸び（年）','%'],['retMe','本人が仕事をやめる年齢','歳'],['retSp','配偶者が仕事をやめる年齢','歳'],['penMe','本人の年金（月・手取り）','万円','ねんきん定期便で直す'],['penSp','配偶者の年金（月・手取り）','万円'],['penAge','年金をもらい始める年齢','歳']]],
+  ['出ていくお金', [['rent','家賃（月）','万円'],['car','車（月）','万円'],['carEnd','車を持つのは何歳まで','歳'],['loan','銀行ローンの返済（月）','万円'],['loanY','ローンの残り年数','年'],['life','生活費（月）','万円','食費・光熱・通信・保険・日用品・こづかいなど'],['lifeDn','子どもが独立したら減る生活費（月）','万円'],['indep','子どもが独立する年齢','歳'],['infl','物価の上がり方（年）','%']]],
+  ['貯金・投資', [['cash0','今の貯金','万円'],['inv0','今の投資','万円'],['tsumi','毎月の積立投資','万円','働いている間だけ'],['rate','投資の増え方（年）','%']]]
+];
+function fieldRow(key, label, unit, note, obj){
+  const r = document.createElement('div'); r.className='row';
+  r.innerHTML = '<label>'+label+(note?'<span class="note">'+note+'</span>':'')+'</label><input class="amt sm" inputmode="decimal"><span class="unit">'+unit+'</span>';
+  const inp = r.querySelector('input'); inp.value = obj[key];
+  inp.addEventListener('change', ()=>{ const v=num(inp.value); if (v!=null){ obj[key]=v; save(); if (obj===S.plan) renderPlanResult(); } inp.value=obj[key]; });
+  return r;
+}
+function renderPlan(){
+  const wrap = $('planForm'); wrap.innerHTML='';
+  PLAN_FIELDS.forEach(([title, fs]) => {
+    const d = document.createElement('details'); d.innerHTML = '<summary><section class="box" style="margin:0"><h2>前提：'+title+'</h2></section></summary>';
+    const box = document.createElement('section'); box.className='box'; box.style.borderTop='0';
+    fs.forEach(f => box.appendChild(fieldRow(f[0], f[1], f[2], f[3], S.plan)));
+    d.appendChild(box); d.style.marginBottom='12px'; wrap.appendChild(d);
+  });
+  // 教育費
+  const d = document.createElement('details'); d.style.marginBottom='12px';
+  d.innerHTML = '<summary><section class="box" style="margin:0"><h2>前提：教育費（年額）</h2></section></summary>';
+  const box = document.createElement('section'); box.className='box'; box.style.borderTop='0';
+  S.plan.edu.forEach((e,i) => { if (e[2]===0 && (i===0||i===S.plan.edu.length-1)) return;
+    const o = {v:e[2]}; const r = fieldRow('v', e[1]+'（'+e[0]+'歳〜）', '万円', '', o);
+    r.querySelector('input').addEventListener('change', ()=>{ S.plan.edu[i][2]=o.v; save(); renderPlanResult(); });
+    box.appendChild(r); });
+  d.appendChild(box); wrap.appendChild(d);
+  renderEvents(); renderPlanResult();
+}
+function renderEvents(){
+  const evs = S.plan.events.slice().sort((a,b)=>a.age-b.age);
+  $('evRows').innerHTML = evs.length ? '' : '<div class="muted">まだありません（家・車・旅行・退職金など）</div>';
+  evs.forEach(e => { const r=document.createElement('div'); r.className='row';
+    r.innerHTML='<label>'+e.age+'歳　'+esc(e.name)+'</label><span'+negCls(e.amt)+' style="margin-right:8px">'+man(e.amt)+' 万円</span><button class="add">×</button>';
+    r.querySelector('button').onclick=()=>{ S.plan.events.splice(S.plan.events.indexOf(e),1); save(); renderEvents(); renderPlanResult(); };
+    $('evRows').appendChild(r); });
+}
+$('evAdd').onclick = () => {
+  const age=num($('evAge').value), amt=num($('evAmt').value), name=$('evName').value.trim()||'イベント';
+  if (age==null||amt==null) { toast('年齢と金額を入れてください'); return; }
+  S.plan.events.push({age:Math.round(age), name, amt}); save();
+  $('evAge').value=$('evAmt').value=$('evName').value=''; renderEvents(); renderPlanResult();
+};
+function renderPlanResult(){
+  const rows = simulate(S.plan); if (!rows.length) return;
+  const at = a => { const r=rows.find(x=>x.age===a); return r ? r.tot : null; };
+  const mn = rows.reduce((a,b)=>b.tot<a.tot?b:a);
+  const worst = rows.reduce((a,b)=>b.net<a.net?b:a);
+  const cell = v => v==null?'-':'<span'+negCls(v)+'>'+man(v)+' 万円</span>';
+  $('planSum').innerHTML = [[50],[65],[90]].map(([a])=>'<tr><td class="l">本人'+a+'歳のときの資産</td><td>'+cell(at(a))+'</td></tr>').join('') +
+    '<tr><td class="l">資産がいちばん少ない年</td><td>'+mn.age+'歳　'+cell(mn.tot)+'</td></tr>' +
+    '<tr><td class="l">いちばん苦しい年の収支</td><td>'+worst.age+'歳　'+cell(worst.net)+'</td></tr>';
+  $('planChart').innerHTML = lineChart(rows);
+  $('planTbl').innerHTML = '<tr><th>年</th><th>本人</th><th class="l">子ども</th><th>収入</th><th>支出</th><th>収支</th><th>現金</th><th>投資</th><th>資産</th><th class="l">イベント</th></tr>' +
+    rows.map(r=>'<tr'+(r.age%10===0?' class="hl"':'')+'><td>'+r.year+'</td><td>'+r.age+'</td><td class="l">'+r.ca+'　'+r.stage+'</td><td>'+man(r.inc)+'</td><td>'+man(r.exp)+'</td><td'+negCls(r.net)+'>'+man(r.net)+'</td><td'+negCls(r.cash)+'>'+man(r.cash)+'</td><td>'+man(r.inv)+'</td><td'+negCls(r.tot)+'>'+man(r.tot)+'</td><td class="l">'+esc(r.ev)+'</td></tr>').join('');
+}
+function lineChart(rows){
+  const W=340,H=180,pl=46,pb=22,pt=10;
+  const vals = rows.flatMap(r=>[r.tot,r.cash,r.inv]); const mx=Math.max(1,...vals), mn=Math.min(0,...vals);
+  const xS = i => pl + (W-pl-8)*i/(rows.length-1||1), yS = v => pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block">';
+  const step = Math.pow(10, Math.floor(Math.log10(mx-mn||1))); const tk=[]; for (let v=Math.ceil(mn/step)*step; v<=mx; v+=step) tk.push(v);
+  (tk.length>6?tk.filter((_,i)=>i%2===0):tk).forEach(v=>{ s+='<line x1="'+pl+'" x2="'+(W-4)+'" y1="'+yS(v)+'" y2="'+yS(v)+'" stroke="'+(v===0?'#9ca3af':'#e5e7eb')+'"/><text x="'+(pl-4)+'" y="'+(yS(v)+4)+'" font-size="10" text-anchor="end" fill="#6b7280">'+man(v)+'</text>'; });
+  rows.forEach((r,i)=>{ if (r.age%10===0) s+='<text x="'+xS(i)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="#6b7280">'+r.age+'歳</text>'; });
+  [['tot','#1f3a5f',2.2,'資産合計'],['inv','#7a8ca3',1.4,'投資'],['cash','#b0b7c3',1.4,'現金']].forEach(([k,c,w,l],j)=>{
+    s+='<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" points="'+rows.map((r,i)=>xS(i).toFixed(1)+','+yS(r[k]).toFixed(1)).join(' ')+'"/>';
+    s+='<rect x="'+(pl+6+j*78)+'" y="'+(pt)+'" width="10" height="3" fill="'+c+'"/><text x="'+(pl+20+j*78)+'" y="'+(pt+5)+'" font-size="10" fill="#374151">'+l+'</text>';
+  });
+  return s+'</svg>';
+}
+$('applyActual').onclick = () => {
+  const ms = monthsWithData().filter(k=>Object.keys(S.m[k].e).length).slice(-6);
+  if (!ms.length) { toast('まだ支出の記入がありません'); return; }
+  const lifeIds = S.cats.exp.filter(c=>c.k==='life').map(c=>c.id);
+  const avg = ms.reduce((a,k)=>a+lifeIds.reduce((b,id)=>b+(S.m[k].e[id]||0),0),0)/ms.length;
+  S.plan.life = Math.round(avg/1000)/10;
+  const lastBal = monthsWithData().reverse().find(k=>S.m[k].cash!=null||S.m[k].inv!=null);
+  let msg = '生活費 '+S.plan.life+'万円（'+ms.length+'か月の平均）';
+  if (lastBal) { const mo=S.m[lastBal]; S.plan.cash0=Math.round((mo.cash||0)/1000)/10; S.plan.inv0=Math.round((mo.inv||0)/1000)/10; S.plan.base = Number(lastBal.slice(0,4)); msg += '・残高は'+ymLabel(lastBal); }
+  save(); renderPlan(); toast(msg);
+};
+
+// ---------- 設定 ----------
+function renderSet(){
+  const days = S.lastBk ? Math.floor((Date.now()-S.lastBk)/86400000) : null;
+  $('bkWarn').textContent = days==null ? 'まだバックアップがありません。' : '最後のバックアップは'+days+'日前です。';
+  $('bkWarn').classList.toggle('hidden', days!=null && days<31);
+  const catRow = (list, i, kind) => { const c=list[i]; const r=document.createElement('div'); r.className='row';
+    r.innerHTML='<input class="txt" style="flex:1">'+(kind?'<select style="margin-left:6px;padding:6px;border:1px solid var(--line);border-radius:3px;background:#fff">'+Object.entries(KINDS).map(([k,v])=>'<option value="'+k+'"'+(c.k===k?' selected':'')+'>'+v+'</option>').join('')+'</select>':'')+'<button class="add">×</button>';
+    const t=r.querySelector('input'); t.value=c.n; t.onchange=()=>{ if(t.value.trim()){c.n=t.value.trim(); save();} };
+    if (kind) r.querySelector('select').onchange=e=>{ c.k=e.target.value; save(); };
+    r.querySelector('button').onclick=()=>{ if (!confirm('「'+c.n+'」を消しますか？（記入した数字は残ります）')) return; list.splice(i,1); save(); renderSet(); };
+    return r; };
+  $('catInc').innerHTML=''; S.cats.inc.forEach((_,i)=>$('catInc').appendChild(catRow(S.cats.inc,i,false)));
+  $('catExp').innerHTML=''; S.cats.exp.forEach((_,i)=>$('catExp').appendChild(catRow(S.cats.exp,i,true)));
+}
+const newId = () => 'c'+Date.now().toString(36);
+$('addInc').onclick = () => { const v=$('newInc').value.trim(); if(!v) return; S.cats.inc.push({id:newId(),n:v}); $('newInc').value=''; save(); renderSet(); };
+$('addExp').onclick = () => { const v=$('newExp').value.trim(); if(!v) return; S.cats.exp.push({id:newId(),n:v,k:'life'}); $('newExp').value=''; save(); renderSet(); };
+$('bkMake').onclick = async () => {
+  const d=new Date(), name='家計バックアップ_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+  const blob = new Blob([JSON.stringify(S)], {type:'application/json'});
+  const file = new File([blob], name, {type:'application/json'});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:name});
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+    S.lastBk = Date.now(); save(); renderSet(); toast('バックアップを作りました');
+  } catch(e) { if (e.name!=='AbortError') toast('うまく保存できませんでした'); }
+};
+$('bkLoad').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => {
+    try { const d = JSON.parse(rd.result); if (!d.cats || !d.m) throw 0;
+      if (!confirm('今の数字を、このバックアップの内容に置き換えますか？')) return;
+      S = d; S.plan = Object.assign(JSON.parse(JSON.stringify(DEF_PLAN)), S.plan||{}); save(); toast('戻しました'); showTab('input');
+    } catch(_) { toast('このファイルは読めませんでした'); }
+  }; rd.readAsText(f); e.target.value='';
+};
+$('wipe').onclick = () => { if (!confirm('記入した数字と設定をすべて消します。元に戻せません。')) return; if (!confirm('本当に消しますか？')) return; S = defState(); save(); showTab('input'); toast('消しました'); };
+
+// ---------- はじめの設定 ----------
+const SETUP = [['me','本人の今の年齢','歳'],['sp','配偶者の今の年齢','歳'],['ch','子どもの今の年齢','歳'],['incMe','本人の手取り（月）','万円'],['incSp','配偶者の手取り（月）','万円'],['rent','家賃（月）','万円'],['car','車（月）','万円'],['loan','銀行ローンの返済（月）','万円'],['loanY','ローンの残り年数','年','分からなければ仮で']];
+function openSetup(){
+  const w=$('setupRows'); w.innerHTML=''; SETUP.forEach(f=>w.appendChild(fieldRow(f[0],f[1],f[2],f[3],S.plan)));
+  $('setupSheet').classList.add('on');
+}
+$('setupLater').onclick = () => { S.setup = true; save(); $('setupSheet').classList.remove('on'); };
+$('setupOk').onclick = () => { document.activeElement && document.activeElement.blur(); S.plan.base = new Date().getFullYear(); S.setup = true; save(); $('setupSheet').classList.remove('on'); toast('保存しました'); };
+$('reSetup').onclick = openSetup;
+
+renderInput();
+if (!S.setup) openSetup();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
