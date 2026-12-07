@@ -201,6 +201,7 @@ nav.tabs .fab:active{transform:scale(.94)}
 <main>
 <!-- ホーム -->
 <section class="screen on" id="s-home">
+  <div class="card hidden" id="todoCard"><div class="hd"><h2>今月のやること</h2></div><div id="todoList"></div></div>
   <div class="hero">
     <div class="lb">今月の収支</div>
     <div class="big" id="hNet"></div>
@@ -208,6 +209,7 @@ nav.tabs .fab:active{transform:scale(.94)}
     <div class="meter"><i id="hMeter"></i></div>
     <div class="foot" id="hFoot"></div>
   </div>
+  <div class="card"><div class="hd"><h2>本当に使った額</h2><small>残高の動きから</small></div><div id="realBox"></div></div>
   <div class="card"><div class="hd"><h2>支出の内訳</h2><small id="dnSub"></small></div><div id="donut"></div><div id="catList"></div></div>
   <div class="card"><div class="hd"><h2>収支の推移</h2><small>直近6か月</small></div><div class="pad" id="trend"></div></div>
   <div class="card"><div class="hd"><h2>貯金と投資</h2><small>月末の残高</small></div><div id="balBox"></div></div>
@@ -239,6 +241,12 @@ nav.tabs .fab:active{transform:scale(.94)}
 
 <!-- 見通し -->
 <section class="screen" id="s-plan">
+  <div class="card"><div class="hd"><h2>生活防衛資金</h2><small>先取り貯金</small></div><div id="goalBox"></div>
+    <details><summary class="li" style="color:var(--navy);font-weight:700;font-size:14px">目標と先取りの額を変える</summary><div id="goalRows"></div></details></div>
+  <div class="card"><div class="hd"><h2>借入と純資産</h2><small>押すと直せます</small></div><div id="debtList"></div>
+    <div class="btns"><button class="btn sub full" id="debtAdd">借入を足す</button></div></div>
+  <div class="card"><div class="hd"><h2>年払い・不定期の出費</h2><small>押すと直せます</small></div><div id="annList"></div>
+    <div class="btns"><button class="btn sub full" id="annAdd">出費を足す</button></div></div>
   <div class="hero">
     <div class="lb">本人65歳のときの資産</div>
     <div class="big" id="pBig"></div>
@@ -247,7 +255,7 @@ nav.tabs .fab:active{transform:scale(.94)}
   </div>
   <div class="card"><div class="hd"><h2>資産の動き</h2><small>万円</small></div><div class="pad" id="planChart"></div></div>
   <div class="card"><div class="hd"><h2>実績を反映</h2></div>
-    <div class="pad" style="padding-top:2px;font-size:13px;color:var(--sub)">記入した月の平均を生活費に、いちばん新しい月の残高を今の貯金・投資に入れます。家賃・車・ローン・子どもは除きます。</div>
+    <div class="pad" style="padding-top:2px;font-size:13px;color:var(--sub)">記入した月の平均を生活費に、いちばん新しい月の残高を今の貯金・投資に入れます。住宅ローン・車・ローン・子どもは除きます。残高を入れている月は「本当に使った額」から計算します。</div>
     <div class="btns"><button class="btn full" id="applyActual">実績を見通しに反映する</button></div></div>
   <div class="card"><div class="hd"><h2>予定のイベント</h2><small>万円・出ていくお金はマイナス</small></div>
     <div id="evRows"></div>
@@ -272,7 +280,7 @@ nav.tabs .fab:active{transform:scale(.94)}
   <div class="card"><div class="hd"><h2>支出の項目</h2><small>見通しでの扱い</small></div><div id="catExp"></div>
     <div class="li"><input class="txt" id="newExp" placeholder="新しい項目"><button class="chip" id="addExp">追加</button></div></div>
   <div class="card"><div class="btns" style="padding-top:16px"><button class="btn sub full" id="reSetup">家族と固定費を入れ直す</button><button class="btn danger full" id="wipe">記入した数字をすべて消す</button></div></div>
-  <div class="ver">家計とライフプラン　v5</div>
+  <div class="ver">家計とライフプラン　v6</div>
 </section>
 </main>
 
@@ -281,7 +289,7 @@ nav.tabs .fab:active{transform:scale(.94)}
   <button data-p="book"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>家計簿</button>
   <button class="fab" id="fab" aria-label="記入"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-p="check"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>チェック</button>
-  <button data-p="plan"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>見通し</button>
+  <button data-p="plan"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>計画</button>
 </nav>
 
 <!-- 記入シート -->
@@ -326,10 +334,18 @@ nav.tabs .fab:active{transform:scale(.94)}
 <div class="sheet" id="budSheet"><div class="sc"></div><div class="in">
   <div class="grab"></div>
   <h3>月の予算</h3>
-  <div style="font-size:13px;color:var(--sub);margin-bottom:8px">空欄の項目は予算なし。家賃・車・ローンは決まった額なので入れていません。</div>
+  <div style="font-size:13px;color:var(--sub);margin-bottom:8px">空欄の項目は予算なし。住宅ローン・車・ローンは決まった額なので入れていません。</div>
   <button class="btn sub full" id="budAvg" style="margin-bottom:6px">直近3か月の平均で入れる（空欄だけ）</button>
   <div id="budRows" style="margin:0 -16px"></div>
   <button class="btn full" id="budClose" style="margin-top:10px">閉じる</button>
+</div></div>
+
+<div class="sheet" id="edSheet"><div class="sc"></div><div class="in">
+  <div class="grab"></div>
+  <h3 id="edTitle"></h3>
+  <div id="edRows" style="margin:0 -16px"></div>
+  <div id="edExtra"></div>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn danger" id="edDel">消す</button><button class="btn" style="flex:1" id="edOk">閉じる</button></div>
 </div></div>
 
 <div class="lock" id="lock">
@@ -347,7 +363,7 @@ nav.tabs .fab:active{transform:scale(.94)}
 'use strict';
 const KEY = 'kakeibo_v1';
 const $ = id => document.getElementById(id);
-const KINDS = {life:'生活費', rent:'家賃', car:'車', loan:'ローン', edu:'子ども'};
+const KINDS = {life:'生活費', rent:'住宅ローン', car:'車', loan:'ローン', edu:'子ども'};
 const P = { // アイコン
   home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',
   car:'M5 17h14M3 17v-5l2.2-5h13.6L21 12v5M3 12h18M7.5 19.5a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6zM16.5 19.5a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z',
@@ -385,7 +401,7 @@ const dotHtml = (c, i) => { const [k,col]=look(c,i); return '<div class="dot" st
 const DEF_PLAN = {
   base: new Date().getFullYear(), me: 35, sp: 33, ch: 5,
   incMe: 30, incSp: 0, raise: 0, retMe: 65, retSp: 65, penMe: 16, penSp: 6, penAge: 65,
-  rent: 8, car: 0, carEnd: 80, loan: 0, loanY: 0, life: 20, lifeDn: 3, indep: 23, infl: 1,
+  rent: 8, homeY: 30, homeTax: 15, car: 0, carEnd: 80, loan: 0, loanY: 0, life: 20, lifeDn: 3, indep: 23, infl: 1,
   cash0: 0, inv0: 0, tsumi: 5, rate: 3,
   edu: [[0,'未就学',0],[7,'小学校',35],[13,'中学校',54],[16,'高校',60],[19,'大学',150],[23,'独立',0]],
   events: []
@@ -393,7 +409,7 @@ const DEF_PLAN = {
 function defState(){
   return { v:1, setup:false, lastBk:0, m:{},
     cats:{ inc:[{id:'me',n:'本人の手取り'},{id:'sp',n:'配偶者の手取り'},{id:'ex',n:'臨時収入'}],
-      exp:[{id:'rent',n:'家賃',k:'rent'},{id:'car',n:'車',k:'car'},{id:'loan',n:'銀行ローン',k:'loan'},
+      exp:[{id:'rent',n:'住宅ローン',k:'rent'},{id:'car',n:'車',k:'car'},{id:'loan',n:'銀行ローン',k:'loan'},
         {id:'food',n:'食費',k:'life'},{id:'eat',n:'外食',k:'life'},{id:'util',n:'光熱費',k:'life'},{id:'tel',n:'通信費',k:'life'},
         {id:'ins',n:'保険',k:'life'},{id:'daily',n:'日用品',k:'life'},{id:'kid',n:'子ども（教育・習い事）',k:'edu'},
         {id:'med',n:'医療',k:'life'},{id:'wear',n:'服・美容',k:'life'},{id:'fun',n:'交際・レジャー',k:'life'},
@@ -403,6 +419,7 @@ function defState(){
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || defState(); } catch(e) { S = defState(); }
 S.plan = Object.assign(JSON.parse(JSON.stringify(DEF_PLAN)), S.plan || {});
+S.cats.exp.forEach(c => { if (c.id==='rent' && c.n==='家賃') c.n='住宅ローン'; }); // 持ち家（12/7）
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
@@ -430,7 +447,7 @@ function closeSheet(id){ $(id).classList.remove('on'); }
 document.querySelectorAll('.sheet .sc').forEach(sc => sc.addEventListener('click', () => sc.parentNode.classList.remove('on')));
 
 // ---------- タブ ----------
-const TITLES = {home:'ホーム', book:'家計簿', check:'チェック', plan:'見通し', set:'設定'};
+const TITLES = {home:'ホーム', book:'家計簿', check:'チェック', plan:'お金の計画', set:'設定'};
 let tab = 'home', cur = ymNow();
 document.querySelectorAll('nav.tabs button[data-p]').forEach(b => b.addEventListener('click', () => { buzz(); showTab(b.dataset.p); }));
 function showTab(p){
@@ -448,7 +465,7 @@ $('mPrev').onclick = () => { cur = ymAdd(cur,-1); render(); };
 $('mNext').onclick = () => { cur = ymAdd(cur,1); render(); };
 
 // ---------- ホーム ----------
-function renderHome(){
+function renderHome(){ renderTodo(); renderReal();
   const mo = S.m[cur] || {i:{},e:{},log:[]};
   const inc = sumObj(mo.i), exp = sumObj(mo.e), net = inc-exp;
   $('hNet').innerHTML = sign(net)+'<small>円</small>';
@@ -478,6 +495,9 @@ function renderHome(){
       '<div class="li"><div class="dot" style="background:#2a9d8f">'+icon('trend')+'</div><div class="nm"><b>投資</b><span>'+ymLabel(k)+'末</span></div><div class="amt">'+yen(m.inv||0)+'円</div></div>'+
       '<div class="li"><div class="nm"><b>合計</b>'+(ptot!=null?'<span>前の記入（'+ymLabel(pk)+'）から <span class="'+(tot-ptot<0?'neg':'pos')+'">'+sign(tot-ptot)+'円</span></span>':'')+'</div><div class="amt" style="font-size:18px">'+yen(tot)+'円</div></div>';
   }
+  { const dsum = debts().reduce((a,d)=>{ const v=debtNow(d); return v==null?a:a+v; },0);
+    if (dsum>0) { const lb=latestBal(), as=lb?lb.cash+lb.inv:0;
+      $('balBox').insertAdjacentHTML('beforeend','<div class="li"><div class="dot" style="background:#64748b">'+icon('bank')+'</div><div class="nm"><b>借入の残り</b><span>今月の見込み</span></div><div class="amt neg">−'+yen(dsum)+'円</div></div><div class="li"><div class="nm"><b>純資産</b><span>貯金＋投資−借入</span></div><div class="amt'+(as-dsum<0?' neg':'')+'" style="font-size:18px">'+sign(as-dsum)+'円</div></div>'); } }
   // 最近の記入
   const log = (mo.log||[]).slice().reverse().slice(0,20);
   if (!log.length) $('logList').innerHTML = '<div class="empty">まん中の＋で記入すると、ここに並びます</div>';
@@ -710,6 +730,132 @@ $('adFile').onchange = async e => {
   finally { ocrBusy=false; st.classList.add('hidden'); $('adScan').classList.remove('hidden'); }
 };
 
+// ---------- 生活防衛資金・借入・年払い・やること ----------
+const GOAL_DEF = {pay:100000, g1:1000000, g2:2000000};
+const goal = () => (S.goal = Object.assign({}, GOAL_DEF, S.goal||{}));
+const mdiff = (a,b) => { const [y1,m1]=a.split('-').map(Number), [y2,m2]=b.split('-').map(Number); return (y2-y1)*12+(m2-m1); };
+const balOf = k => { const m=S.m[k]; return m && (m.cash!=null||m.inv!=null) ? (m.cash||0)+(m.inv||0) : null; };
+function actualSpend(k){ const m=S.m[k]; if (!m || !Object.keys(m.i).length) return null; const b1=balOf(ymAdd(k,-1)), b2=balOf(k); if (b1==null||b2==null) return null; return b1+sumObj(m.i)-b2; }
+function latestBal(){ const ks=Object.keys(S.m).filter(k=>k<=ymNow() && (S.m[k].cash!=null||S.m[k].inv!=null)).sort(); const k=ks[ks.length-1]; return k ? {k, cash:S.m[k].cash||0, inv:S.m[k].inv||0} : null; }
+function monthlyNeed(){ const a=[]; let k=ymNow(); for (let g=0; g<12 && a.length<3; g++){ const v=actualSpend(k); if (v!=null && v>0) a.push(v); k=ymAdd(k,-1); }
+  if (a.length) return a.reduce((x,y)=>x+y,0)/a.length; const P=S.plan; return (P.rent+P.car+P.loan+P.life)*10000; }
+function cashPace(){ const ks=Object.keys(S.m).filter(k=>S.m[k].cash!=null).sort().slice(-4); if (ks.length<2) return null; const n=mdiff(ks[0], ks[ks.length-1]); return n>0 ? (S.m[ks[ks.length-1]].cash-S.m[ks[0]].cash)/n : null; }
+function inRow(label, unit, get, set, note, after){
+  const r=document.createElement('div'); r.className='li'; const dec = unit==='%' || unit==='月' || unit==='年';
+  r.innerHTML='<div class="nm"><b style="font-weight:500;white-space:normal">'+label+'</b>'+(note?'<span>'+note+'</span>':'')+'</div><input class="amt'+(dec?' sm':'')+'" inputmode="decimal"><span class="unit">'+unit+'</span>';
+  const inp=r.querySelector('input'), show=()=>{ const v=get(); inp.value = v==null ? '' : dec ? v : yen(v); };
+  show(); inp.addEventListener('focus', ()=>{ const v=get(); inp.value = v==null?'':String(v); setTimeout(()=>inp.select(),0); });
+  inp.addEventListener('blur', ()=>{ set(num(inp.value)); save(); show(); after && after(); });
+  return r;
+}
+function txtRow(label, get, set){ const r=document.createElement('div'); r.className='li'; r.innerHTML='<div class="nm" style="flex:none;width:70px"><b style="font-weight:500">'+label+'</b></div><input class="txt">';
+  const t=r.querySelector('input'); t.value=get()||''; t.addEventListener('change', ()=>{ if (t.value.trim()) { set(t.value.trim()); save(); } }); return r; }
+function openEdit(title, rows, extra, onDel){
+  $('edTitle').textContent=title; const w=$('edRows'); w.innerHTML=''; rows.forEach(r=>w.appendChild(r));
+  const x=$('edExtra'); x.innerHTML=''; extra && extra(x);
+  $('edDel').classList.toggle('hidden', !onDel); $('edDel').onclick = () => { if (confirm('「'+title+'」を消しますか？')) { onDel(); save(); closeSheet('edSheet'); render(); } };
+  openSheet('edSheet');
+}
+$('edOk').onclick = () => { document.activeElement && document.activeElement.blur(); closeSheet('edSheet'); render(); };
+document.querySelector('#edSheet .sc').addEventListener('click', () => setTimeout(render, 50));
+
+// 生活防衛資金
+function renderGoal(){
+  const G=goal(), lb=latestBal(), cash=lb?lb.cash:0, need=monthlyNeed();
+  const target = cash<G.g1 ? G.g1 : G.g2, pct=Math.min(100, cash/G.g2*100), m1=G.g1/G.g2*100;
+  const pace=cashPace(), sp = pace!=null && pace>0 ? pace : G.pay, left=Math.max(0, target-cash), eta = left>0 && sp>0 ? ymAdd(ymNow(), Math.ceil(left/sp)) : null;
+  const split = cash<G.g1 ? '先取りは 貯金9割・NISA1割（まずは慣れるため）' : cash<G.g2 ? '先取りは 貯金5割・NISA5割' : '先取りは NISA中心（つみたて枠は年120万まで）';
+  $('goalBox').innerHTML = '<div class="pad" style="padding-top:4px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:26px;font-variant-numeric:tabular-nums">'+yen(cash)+'<small style="font-size:13px">円</small></b><span style="font-size:12px;color:var(--sub)">'+(lb?ymLabel(lb.k)+'末の貯金':'家計簿の「月末の残高」に入れると出ます')+'</span></div>'+
+    '<div class="bud" style="height:12px;margin-top:10px"><i style="width:'+pct+'%;background:'+(cash>=G.g2?'var(--green)':'var(--navy2)')+'"></i><u style="left:'+m1+'%;height:18px;top:-3px"></u></div>'+
+    '<div style="position:relative;height:16px;font-size:11px;color:var(--sub);margin-top:4px"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:'+m1+'%;transform:translateX(-50%)">'+man(G.g1/10000)+'万</span><span style="position:absolute;right:0">'+man(G.g2/10000)+'万</span></div></div>'+
+    '<div class="stats"><div class="stat"><span>生活費の何か月分</span><b>'+(need>0?(cash/need).toFixed(1):'-')+'<small>か月</small></b><span>1か月 '+yen(need)+'円で計算</span></div>'+
+    '<div class="stat"><span>'+(left>0?(target===G.g1?'1つめ':'2つめ')+'の目標まで':'目標')+'</span><b>'+(left>0?man(left/10000)+'<small>万円</small>':'達成')+'</b><span>'+(eta?ymLabel(eta)+'ごろ（月'+man(sp/10000)+'万ペース）':'')+'</span></div></div>'+
+    '<div class="li"><div class="nm"><b>'+split+'</b><span>給料日の翌日に、自動で別の口座へ移すのがおすすめです</span></div></div>';
+  const w=$('goalRows'); w.innerHTML='';
+  w.appendChild(inRow('毎月の先取り','円',()=>G.pay,v=>{ if(v>0) G.pay=v; },'',()=>renderGoal()));
+  w.appendChild(inRow('1つめの目標','円',()=>G.g1,v=>{ if(v>0) G.g1=v; },'生活費の3か月分くらい',()=>renderGoal()));
+  w.appendChild(inRow('2つめの目標','円',()=>G.g2,v=>{ if(v>0) G.g2=v; },'生活費の6か月分くらい',()=>renderGoal()));
+}
+
+// 借入
+function debts(){ if (!S.debts && !S.setup) return []; if (!S.debts) S.debts=[{id:'home',n:'住宅ローン',bal:null,rate:null,pay:Math.round((S.plan.rent||0)*10000)||null,asOf:ymNow()},{id:'bank',n:'銀行ローン',bal:null,rate:null,pay:Math.round((S.plan.loan||0)*10000)||null,asOf:ymNow()}]; return S.debts; }
+function amort(bal, rate, pay, n){ let b=bal; const r=(rate||0)/100/12; for (let i=0;i<n&&b>0;i++) b=b*(1+r)-(pay||0); return Math.max(0,b); }
+function payoff(bal, rate, pay){ let b=bal, m=0, it=0; const r=(rate||0)/100/12; if (!pay || b*r>=pay) return null; while (b>0.5 && m<720){ const x=b*r; it+=x; b=b+x-pay; m++; } return {m, it}; }
+const debtNow = d => d.bal==null ? null : amort(d.bal, d.rate, d.pay, Math.max(0, mdiff(d.asOf, ymNow())));
+const rateHint = r => r==null ? '' : r>=5 ? '投資より返済が先' : r>=2 ? '返済と投資を半々' : 'そのまま返せばOK';
+function renderDebts(){
+  const ds=debts(), w=$('debtList'); w.innerHTML='';
+  ds.forEach((d,i) => { const now=debtNow(d), po=now!=null?payoff(now,d.rate,d.pay):null; const r=document.createElement('div'); r.className='li'; r.style.cursor='pointer';
+    r.innerHTML='<div class="dot" style="background:'+(d.id==='home'?'#1f3a5f':'#64748b')+'">'+icon(d.id==='home'?'home':'bank')+'</div><div class="nm"><b>'+esc(d.n)+(d.rate!=null?'<span class="tg '+(d.rate>=5?'waste':d.rate>=2?'want':'need')+'">'+rateHint(d.rate)+'</span>':'')+'</b><span>'+
+      (now==null ? '残高と金利を入れてください' : '残り '+yen(now)+'円'+(d.rate!=null?'・金利 '+d.rate+'%':'')+(po?'・'+ymLabel(ymAdd(ymNow(),po.m))+'に完済':d.pay?'':'・月の返済を入れてください'))+'</span></div>'+
+      (now!=null?'<div class="amt neg">−'+man(now/10000)+'万</div>':'<svg class="ic" viewBox="0 0 24 24" style="color:var(--sub)"><path d="M9 6l6 6-6 6"/></svg>');
+    r.onclick = () => editDebt(d); w.appendChild(r); });
+  const tot=ds.reduce((a,d)=>{ const v=debtNow(d); return v==null?a:a+v; },0), lb=latestBal();
+  if (tot>0) w.insertAdjacentHTML('beforeend','<div class="stats" style="padding-top:10px"><div class="stat"><span>借入の合計</span><b>'+man(tot/10000)+'<small>万円</small></b></div><div class="stat"><span>純資産（貯金＋投資−借入）</span><b'+((lb?lb.cash+lb.inv:0)-tot<0?' class="neg"':'')+'>'+sign(((lb?lb.cash+lb.inv:0)-tot)/10000)+'<small>万円</small></b></div></div>');
+}
+function editDebt(d){
+  const ds=debts();
+  openEdit(d.n, [
+    txtRow('名前', ()=>d.n, v=>d.n=v),
+    inRow('今の残高','円', ()=>debtNow(d), v=>{ d.bal=v; d.asOf=ymNow(); }, '契約書や銀行のアプリで確認'),
+    inRow('金利（年）','%', ()=>d.rate, v=>{ d.rate=v; }),
+    inRow('毎月の返済','円', ()=>d.pay, v=>{ d.pay=v; })
+  ], x => {
+    x.innerHTML='<div style="font-weight:700;margin:14px 0 6px">繰り上げて返したら</div><div style="display:flex;gap:8px;align-items:center"><input class="amt" inputmode="numeric" id="ppAmt" placeholder="500,000" style="flex:1"><span class="unit">円</span></div><div id="ppRes" style="font-size:13px;color:var(--sub);margin-top:8px;line-height:1.6"></div>';
+    const calc = () => { const now=debtNow(d), a=num($('ppAmt').value); const base=now!=null?payoff(now,d.rate,d.pay):null;
+      if (!base) { $('ppRes').textContent='残高・金利・毎月の返済を入れると計算できます'; return; }
+      let t='今のままだと '+ymLabel(ymAdd(ymNow(),base.m))+'に完済、これから払う利息は '+yen(base.it)+'円。';
+      if (a>0) { const nw=payoff(Math.max(0,now-a), d.rate, d.pay)||{m:0,it:0}; t+='\n'+yen(a)+'円を繰り上げると、'+(base.m-nw.m)+'か月早く終わり、利息が '+yen(base.it-nw.it)+'円 減ります。'; }
+      if (d.rate!=null) t+='\n目安：'+rateHint(d.rate)+(d.rate>=5?'（貯金は30〜50万だけ残す）':d.rate>=2?'（生活防衛資金ができてから）':'（繰り上げはしなくてよい）');
+      $('ppRes').innerText=t; };
+    $('ppAmt').addEventListener('input', calc); calc();
+  }, () => ds.splice(ds.indexOf(d),1));
+}
+$('debtAdd').onclick = () => { const d={id:'d'+Date.now().toString(36), n:'借入', bal:null, rate:null, pay:null, asOf:ymNow()}; debts().push(d); save(); editDebt(d); };
+
+// 年払い
+function annual(){ if (!S.annual) S.annual=[{n:'自動車税',mo:5,amt:null,ev:1},{n:'固定資産税',mo:4,amt:null,ev:1},{n:'車検',mo:null,amt:null,ev:2},{n:'保険の年払い',mo:null,amt:null,ev:1}]; return S.annual; }
+function renderAnnual(){
+  const as=annual(), w=$('annList'); w.innerHTML='';
+  as.slice().sort((a,b)=>(a.mo||13)-(b.mo||13)).forEach(a => { const r=document.createElement('div'); r.className='li'; r.style.cursor='pointer';
+    r.innerHTML='<div class="dot" style="background:#5b7c99;font-size:12px;font-weight:800">'+(a.mo?a.mo+'月':'—')+'</div><div class="nm"><b>'+esc(a.n)+'</b><span>'+(a.ev>1?a.ev+'年ごと':'毎年')+(a.amt&&a.ev>1?'・1年あたり '+yen(a.amt/a.ev)+'円':'')+'</span></div><div class="amt">'+(a.amt?yen(a.amt)+'円':'<span style="color:var(--sub);font-weight:400;font-size:13px">金額を入れる</span>')+'</div>';
+    r.onclick = () => editAnnual(a); w.appendChild(r); });
+  const per=as.reduce((x,a)=>x+(a.amt?a.amt/(a.ev||1):0),0)/12;
+  if (per>0) w.insertAdjacentHTML('beforeend','<div class="li"><div class="nm"><b>毎月 '+yen(Math.ceil(per/1000)*1000)+'円 ずつ取っておく</b><span>年払いで慌てないための積み立ての目安</span></div></div>');
+}
+function editAnnual(a){
+  const as=annual();
+  openEdit(a.n, [ txtRow('名前', ()=>a.n, v=>a.n=v), inRow('払う月','月', ()=>a.mo, v=>{ a.mo = v>=1&&v<=12 ? Math.round(v) : null; }),
+    inRow('金額','円', ()=>a.amt, v=>{ a.amt=v; }), inRow('何年ごと','年', ()=>a.ev, v=>{ a.ev = v>=1 ? Math.round(v) : 1; }, '車検なら2') ], null, () => as.splice(as.indexOf(a),1));
+}
+$('annAdd').onclick = () => { const a={n:'年払い', mo:null, amt:null, ev:1}; annual().push(a); save(); editAnnual(a); };
+
+// ホーム：今月のやること・本当に使った額
+function renderTodo(){
+  const box=$('todoCard'); if (cur!==ymNow()) { box.classList.add('hidden'); return; }
+  const items=[], prev=ymAdd(cur,-1), G=goal(), m=S.m[cur]||{};
+  if (balOf(prev)==null) items.push(['先月末の残高を入れる','本当に使った額がわかるようになります','prev']);
+  if (!m.saved) items.push(['今月の先取り '+yen(G.pay)+'円','給料日の翌日に別の口座へ。したら「済み」','saved']);
+  const un=(m.log||[]).filter(l=>l.k==='e'&&!l.r).length; if (un) items.push(['振り返りが'+un+'件','チェックで「必要／ムダかも」を付ける','check']);
+  const nm=Number(cur.slice(5)), nx=nm%12+1;
+  annual().filter(a=>a.amt && (a.mo===nm||a.mo===nx)).forEach(a=>items.push([a.mo+'月：'+a.n+' '+yen(a.amt)+'円', a.mo===nm?'今月の支払い':'来月の支払い','plan']));
+  const days=S.lastBk?Math.floor((Date.now()-S.lastBk)/86400000):null; if (days==null||days>=31) items.push(['バックアップを作る', days==null?'まだ一度も作っていません':days+'日前が最後です','set']);
+  box.classList.toggle('hidden', !items.length);
+  const ic = {prev:'piggy', saved:'piggy', check:'tag', plan:'bank', set:'shield'};
+  $('todoList').innerHTML = items.map(it=>'<div class="li" data-a="'+it[2]+'" style="cursor:pointer"><div class="dot" style="background:'+(it[2]==='saved'?'#2a9d8f':'#5b7c99')+'">'+icon(ic[it[2]])+'</div><div class="nm"><b>'+esc(it[0])+'</b><span>'+esc(it[1])+'</span></div>'+(it[2]==='saved'?'<button class="chip">済み</button>':'<svg class="ic" viewBox="0 0 24 24" style="color:var(--sub)"><path d="M9 6l6 6-6 6"/></svg>')+'</div>').join('');
+  $('todoList').querySelectorAll('.li').forEach(el => el.onclick = () => { const a=el.dataset.a; buzz();
+    if (a==='saved') { getM(cur).saved=true; save(); toast('先取りできました'); renderHome(); }
+    else if (a==='prev') { cur=prev; showTab('book'); toast(ymLabel(prev)+'の月末の残高を入れてください'); }
+    else showTab(a); });
+}
+function renderReal(){
+  const a=actualSpend(cur), m=S.m[cur]||{e:{}}, rec=sumObj(m.e);
+  if (a==null) { $('realBox').innerHTML='<div class="empty">先月末と今月末の貯金・投資の残高、今月の収入を入れると、本当に使った額と記入もれがわかります</div>'; return; }
+  const gap=a-rec, big=gap>Math.max(5000,a*0.05);
+  $('realBox').innerHTML='<div class="stats"><div class="stat"><span>本当に使った額</span><b>'+yen(a)+'<small>円</small></b></div><div class="stat"><span>記入した支出</span><b>'+yen(rec)+'<small>円</small></b></div></div>'+
+    '<div class="li"><div class="nm"><b>'+(gap>=0?'記入もれ':'記入のほうが多い')+'</b><span>'+(big?'使ったけど記入していないお金です（カード・現金・引き落としなど）':gap<-5000?'残高や収入の入れ忘れがないか確かめてください':'ほぼ合っています')+'</span></div><div class="amt'+(big?' neg':'')+'">'+yen(Math.abs(gap))+'円</div></div>';
+}
+
 // ---------- 家計簿 ----------
 function setVal(kind, id, v){ const mo=getM(cur); if (v==null) delete mo[kind][id]; else mo[kind][id]=v; save(); }
 function renderBook(){
@@ -725,6 +871,11 @@ function renderBook(){
   [['cash','貯金','piggy','#1f3a5f'],['inv','投資','trend','#2a9d8f']].forEach(([f,n,ic,col]) => { const r=document.createElement('div'); r.className='li';
     r.innerHTML='<div class="dot" style="background:'+col+'">'+icon(ic)+'</div><div class="nm"><b>'+n+'</b></div><input class="amt" inputmode="numeric" placeholder="0">';
     bindAmt(r.querySelector('input'), ()=> (S.m[cur]||{})[f] ?? null, v => { getM(cur)[f]=v; save(); }); bw.appendChild(r); });
+  { const pv=ymAdd(cur,-1), pm=S.m[pv];
+    if (!(pm && (Object.keys(pm.i).length || Object.keys(pm.e).length))) {
+      [['cash','貯金'],['inv','投資']].forEach(([f,n]) => { const r=document.createElement('div'); r.className='li';
+        r.innerHTML='<div class="nm"><b style="font-weight:500">'+ymLabel(pv)+'末の'+n+'</b><span>本当に使った額の計算に使います</span></div><input class="amt" inputmode="numeric" placeholder="0">';
+        bindAmt(r.querySelector('input'), ()=> (S.m[pv]||{})[f] ?? null, v => { getM(pv)[f]=v; save(); }); bw.appendChild(r); }); } }
   $('memo').value = (S.m[cur]||{}).memo || '';
 }
 $('memo').addEventListener('input', e => { getM(cur).memo = e.target.value; save(); });
@@ -744,7 +895,7 @@ function simulate(P){
     const age=P.me+y, sa=P.sp+y, ca=P.ch+y, g=Math.pow(1+P.raise/100,y-1), f=Math.pow(1+P.infl/100,y-1);
     const inc=(age<P.retMe?P.incMe*12*g:0)+(sa<P.retSp?P.incSp*12*g:0)+(age>=P.penAge?P.penMe*12:0)+(sa>=P.penAge?P.penSp*12:0);
     const evs=P.events.filter(e=>e.age===age), ev=evs.reduce((a,e)=>a+e.amt,0), ed=eduOf(ca);
-    const exp=P.rent*12+(age<=P.carEnd?P.car*12:0)+(y<=P.loanY?P.loan*12:0)+(P.life-(ca>=P.indep?P.lifeDn:0))*12*f+ed[2];
+    const exp=(y<=P.homeY?P.rent*12:0)+P.homeTax+(age<=P.carEnd?P.car*12:0)+(y<=P.loanY?P.loan*12:0)+(P.life-(ca>=P.indep?P.lifeDn:0))*12*f+ed[2];
     const net=inc+ev-exp, put=age<P.retMe?P.tsumi*12:0;
     cash+=net-put; inv=inv*(1+P.rate/100)+put;
     out.push({year:P.base+y, age, ca, stage:ed[1], inc:inc+Math.max(ev,0), exp:exp-Math.min(ev,0), net, cash, inv, tot:cash+inv, ev:evs.map(e=>e.name).join('・')});
@@ -754,7 +905,7 @@ function simulate(P){
 const PLAN_FIELDS = [
   ['家族', [['me','本人の今の年齢','歳'],['sp','配偶者の今の年齢','歳'],['ch','子どもの今の年齢','歳'],['base','基準の年','年','この年の年齢として計算']]],
   ['収入', [['incMe','本人の手取り（月）','万円'],['incSp','配偶者の手取り（月）','万円'],['raise','手取りの伸び（年）','%'],['retMe','本人が仕事をやめる年齢','歳'],['retSp','配偶者が仕事をやめる年齢','歳'],['penMe','本人の年金（月・手取り）','万円','ねんきん定期便で直す'],['penSp','配偶者の年金（月・手取り）','万円'],['penAge','年金をもらい始める年齢','歳']]],
-  ['出ていくお金', [['rent','家賃（月）','万円'],['car','車（月）','万円'],['carEnd','車を持つのは何歳まで','歳'],['loan','銀行ローンの返済（月）','万円'],['loanY','ローンの残り年数','年'],['life','生活費（月）','万円','食費・光熱・通信・保険・日用品・こづかいなど'],['lifeDn','子どもが独立したら減る生活費（月）','万円'],['indep','子どもが独立する年齢','歳'],['infl','物価の上がり方（年）','%']]],
+  ['出ていくお金', [['rent','住宅ローンの返済（月）','万円'],['homeY','住宅ローンの残り年数','年'],['homeTax','固定資産税・修繕費（年）','万円','仮：年15万'],['car','車（月）','万円'],['carEnd','車を持つのは何歳まで','歳'],['loan','銀行ローンの返済（月）','万円'],['loanY','ローンの残り年数','年'],['life','生活費（月）','万円','食費・光熱・通信・保険・日用品・こづかいなど'],['lifeDn','子どもが独立したら減る生活費（月）','万円'],['indep','子どもが独立する年齢','歳'],['infl','物価の上がり方（年）','%']]],
   ['貯金・投資', [['cash0','今の貯金','万円'],['inv0','今の投資','万円'],['tsumi','毎月の積立投資','万円','働いている間だけ'],['rate','投資の増え方（年）','%']]]
 ];
 function fieldRow(key, label, unit, note, obj){
@@ -769,7 +920,7 @@ function section(title, rows){
   d.innerHTML='<summary class="hd" style="padding-bottom:14px"><h2>前提：'+title+'</h2><svg class="ic chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary>';
   rows.forEach(r=>d.appendChild(r)); return d;
 }
-function renderPlan(){
+function renderPlan(){ renderGoal(); renderDebts(); renderAnnual();
   const wrap=$('planForm'); wrap.innerHTML='';
   PLAN_FIELDS.forEach(([t,fs]) => wrap.appendChild(section(t, fs.map(f=>fieldRow(f[0],f[1],f[2],f[3],S.plan)))));
   const eduRows=[]; S.plan.edu.forEach((e,i)=>{ if (e[2]===0 && (i===0||i===S.plan.edu.length-1)) return;
@@ -800,6 +951,8 @@ function renderPlanResult(){
   $('pBig').innerHTML = (at(65)==null?'-':man(at(65)))+'<small>万円</small>';
   $('p50').textContent = fm(at(50)); $('p90').textContent = fm(at(90));
   $('pFoot').textContent = mn.tot<0 ? mn.age+'歳で資産がマイナス（'+man(mn.tot)+'万円）になります' : 'いちばん少ないのは'+mn.age+'歳のとき（'+man(mn.tot)+'万円）';
+  { const hard=simulate(Object.assign({}, S.plan, {life:S.plan.life+15})), h=hard.find(r=>r.age===65);
+    if (h) $('pFoot').textContent += '／生活費が月15万多いと65歳で'+man(h.tot)+'万円'; }
   $('planChart').innerHTML = areaChart(rows);
   $('planTbl').innerHTML='<tr><th>年</th><th>本人</th><th class="l">子ども</th><th>収入</th><th>支出</th><th>収支</th><th>現金</th><th>投資</th><th>資産</th><th class="l">イベント</th></tr>'+
     rows.map(r=>'<tr'+(r.age%10===0?' class="hl"':'')+'><td>'+r.year+'</td><td>'+r.age+'</td><td class="l">'+r.ca+' '+r.stage+'</td><td>'+man(r.inc)+'</td><td>'+man(r.exp)+'</td><td'+(r.net<0?' class="neg"':'')+'>'+man(r.net)+'</td><td'+(r.cash<0?' class="neg"':'')+'>'+man(r.cash)+'</td><td>'+man(r.inv)+'</td><td'+(r.tot<0?' class="neg"':'')+'>'+man(r.tot)+'</td><td class="l">'+esc(r.ev)+'</td></tr>').join('');
@@ -825,11 +978,13 @@ function areaChart(rows){
 $('applyActual').onclick = () => {
   const ms=Object.keys(S.m).filter(k=>hasData(S.m[k]) && Object.keys(S.m[k].e).length).sort().slice(-6);
   if (!ms.length){ toast('まだ支出の記入がありません'); return; }
-  const lifeIds=S.cats.exp.filter(c=>c.k==='life').map(c=>c.id);
-  const avg=ms.reduce((a,k)=>a+lifeIds.reduce((b,id)=>b+(S.m[k].e[id]||0),0),0)/ms.length;
+  const lifeIds=S.cats.exp.filter(c=>c.k==='life').map(c=>c.id), fixIds=S.cats.exp.filter(c=>c.k!=='life').map(c=>c.id);
+  const per=ms.map(k=>{ const a=actualSpend(k); return a!=null ? Math.max(0, a-fixIds.reduce((b,id)=>b+(S.m[k].e[id]||0),0)) : lifeIds.reduce((b,id)=>b+(S.m[k].e[id]||0),0); });
+  const nA=ms.filter(k=>actualSpend(k)!=null).length;
+  const avg=per.reduce((a,b)=>a+b,0)/per.length;
   S.plan.life=Math.round(avg/1000)/10;
   const lastBal=Object.keys(S.m).sort().reverse().find(k=>S.m[k].cash!=null||S.m[k].inv!=null);
-  let msg='生活費 '+S.plan.life+'万円（'+ms.length+'か月の平均）';
+  let msg='生活費 '+S.plan.life+'万円（'+ms.length+'か月の平均'+(nA?'・うち'+nA+'か月は本当に使った額から':'')+'）';
   if (lastBal){ const mo=S.m[lastBal]; S.plan.cash0=Math.round((mo.cash||0)/1000)/10; S.plan.inv0=Math.round((mo.inv||0)/1000)/10; S.plan.base=Number(lastBal.slice(0,4)); msg+='・残高は'+ymLabel(lastBal); }
   save(); renderPlan(); toast(msg);
 };
@@ -894,10 +1049,11 @@ $('bkLoad').onchange = e => {
 $('wipe').onclick = () => { if (!confirm('記入した数字と設定をすべて消します。元に戻せません。')) return; if (!confirm('本当に消しますか？')) return; S=defState(); save(); showTab('home'); toast('消しました'); };
 
 // ---------- はじめの設定 ----------
-const SETUP=[['me','本人の今の年齢','歳'],['sp','配偶者の今の年齢','歳'],['ch','子どもの今の年齢','歳'],['incMe','本人の手取り（月）','万円'],['incSp','配偶者の手取り（月）','万円'],['rent','家賃（月）','万円'],['car','車（月）','万円'],['loan','銀行ローンの返済（月）','万円'],['loanY','ローンの残り年数','年','分からなければ仮で']];
+const SETUP=[['me','本人の今の年齢','歳'],['sp','配偶者の今の年齢','歳'],['ch','子どもの今の年齢','歳'],['incMe','本人の手取り（月）','万円'],['incSp','配偶者の手取り（月）','万円'],['rent','住宅ローンの返済（月）','万円'],['homeY','住宅ローンの残り年数','年'],['car','車（月）','万円'],['loan','銀行ローンの返済（月）','万円'],['loanY','ローンの残り年数','年','分からなければ仮で']];
 function openSetup(){ const w=$('setupRows'); w.innerHTML=''; SETUP.forEach(f=>w.appendChild(fieldRow(f[0],f[1],f[2],f[3],S.plan))); openSheet('setupSheet'); }
 $('setupLater').onclick = () => { S.setup=true; save(); closeSheet('setupSheet'); };
-$('setupOk').onclick = () => { document.activeElement && document.activeElement.blur(); S.plan.base=new Date().getFullYear(); S.setup=true; save(); closeSheet('setupSheet'); toast('保存しました'); render(); };
+$('setupOk').onclick = () => { document.activeElement && document.activeElement.blur(); S.plan.base=new Date().getFullYear(); S.setup=true;
+  (S.debts||[]).forEach(d => { if (d.bal==null && d.id==='home') d.pay=Math.round(S.plan.rent*10000)||null; if (d.bal==null && d.id==='bank') d.pay=Math.round(S.plan.loan*10000)||null; }); save(); closeSheet('setupSheet'); toast('保存しました'); render(); };
 $('reSetup').onclick = openSetup;
 
 // ---------- セキュリティ ----------
