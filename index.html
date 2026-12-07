@@ -153,6 +153,22 @@ nav.tabs .fab:active{transform:scale(.94)}
 .warn{background:color-mix(in srgb,#e0a400 14%,var(--card));color:var(--txt);font-size:13px;padding:12px 14px;border-radius:14px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
 .ver{text-align:center;color:var(--sub);font-size:11px;padding:6px}
 .hidden{display:none!important}
+#gearBtn{display:none!important}
+.hero2 .big{margin-bottom:10px}
+.hero2 .foot{font-size:13px;opacity:.95;margin-top:10px;position:relative;z-index:1}
+.hero2 .foot button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 2px;font-size:13px;color:var(--sub)}
+.dh b{color:var(--txt);font-size:14px}
+.li.flash{animation:fl 1.8s}
+@keyframes fl{0%{background:color-mix(in srgb,var(--navy2) 25%,transparent)}100%{background:transparent}}
+.adtop{display:flex;align-items:center;gap:6px;margin:2px 0 10px}
+.adtop .seg{flex:1;margin:0}
+.adtop>button{border:0;background:none;color:var(--navy);font-weight:700;font-size:14px;padding:8px 2px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.adtop .ic{width:18px;height:18px}
+.cands{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 8px;font-size:12px;color:var(--sub)}
+.cands button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;color:var(--txt)}
+.cands button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{max-height:none}
 .ml{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
 .ml input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--navy)}
 .ml .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
@@ -249,32 +265,28 @@ nav.tabs button.on[data-p]::after{background:var(--navy)}
 <main>
 <!-- ホーム -->
 <section class="screen on" id="s-home">
-  <div class="card hidden" id="todoCard"><div class="hd"><h2>今月のやること</h2></div><div id="todoList"></div></div>
-  <div class="hero">
-    <div class="greet"><span id="greet"></span><span class="streak" id="streak"></span></div>
-    <div class="lb" id="hLb">今月の収支</div>
+  <div class="card hidden" id="todoCard"><div id="todoList"></div></div>
+  <div class="hero hero2">
+    <div class="lb" id="hLb"></div>
     <div class="big" id="hNet"></div>
-    <div class="two"><div><span>収入</span><b id="hInc"></b></div><div><span>支出</span><b id="hExp"></b></div></div>
-    <div class="meter"><i id="hMeter"></i></div>
+    <div class="meter" id="hMeterW"><i id="hMeter"></i></div>
     <div class="foot" id="hFoot"></div>
   </div>
-  <div class="card"><div class="hd"><h2>今月の目標</h2><span id="ringHd"></span></div><div id="ringBox"></div></div>
-  <div class="card more"><div class="hd"><h2>支出カレンダー</h2><small id="calSub"></small></div><div id="calBox"></div></div>
-  <div class="card more"><div class="hd"><h2>本当に使った額</h2><small>残高の動きから</small></div><div id="realBox"></div></div>
-  <div class="card more"><div class="hd"><h2>支出の内訳</h2><small id="dnSub"></small></div><div id="donut"></div><div id="catList"></div></div>
-  <div class="card more"><div class="hd"><h2>収支の推移</h2><small>直近6か月</small></div><div class="pad" id="trend"></div></div>
-  <div class="card more"><div class="hd"><h2>貯金と投資</h2><small>月末の残高</small></div><div id="balBox"></div></div>
-  <div class="card"><div class="hd"><h2>最近の記入</h2><small>押すと取り消し</small></div><div id="logList"></div></div>
-  <button class="morebtn" data-more="home">くわしく見る</button>
+  <div id="tl"></div>
 </section>
 
-<!-- 家計簿 -->
+<!-- 月のまとめ -->
 <section class="screen" id="s-book">
+  <div class="card"><div class="hd"><h2>支出の内訳</h2><small id="dnSub"></small></div><div id="donut"></div><div id="catList"></div></div>
   <div class="card"><div class="hd"><h2>収入</h2><small>円</small></div><div id="incRows"></div></div>
-  <div class="card"><div class="hd"><h2>支出</h2><small>円・まとめて直すとき</small></div><div id="expRows"></div>
-    <div class="btns"><button class="btn sub full" id="copyPrev">先月と同じ金額を入れる（空欄だけ）</button></div></div>
   <div class="card"><div class="hd"><h2>月末の残高</h2><small>円</small></div><div id="balRows"></div></div>
-  <div class="card"><div class="hd"><h2>メモ</h2></div><div class="pad"><textarea id="memo" rows="3" placeholder="ボーナス、大きな買い物など"></textarea></div></div>
+  <div class="card more"><div class="hd"><h2>本当に使った額</h2><small>残高の動きから</small></div><div id="realBox"></div></div>
+  <div class="card more"><div class="hd"><h2>貯金と投資</h2><small>月末の残高</small></div><div id="balBox"></div></div>
+  <div class="card more"><div class="hd"><h2>収支の推移</h2><small>直近6か月</small></div><div class="pad" id="trend"></div></div>
+  <div class="card more"><div class="hd"><h2>支出をまとめて直す</h2><small>円</small></div><div id="expRows"></div>
+    <div class="btns"><button class="btn sub full" id="copyPrev">先月と同じ金額を入れる（空欄だけ）</button></div></div>
+  <div class="card more"><div class="hd"><h2>メモ</h2></div><div class="pad"><textarea id="memo" rows="3" placeholder="ボーナス、大きな買い物など"></textarea></div></div>
+  <button class="morebtn" data-more="book">くわしく見る</button>
 </section>
 
 <!-- チェック -->
@@ -337,30 +349,29 @@ nav.tabs button.on[data-p]::after{background:var(--navy)}
   <div class="card"><div class="hd"><h2>支出の項目</h2><small>見通しでの扱い</small></div><div id="catExp"></div>
     <div class="li"><input class="txt" id="newExp" placeholder="新しい項目"><button class="chip" id="addExp">追加</button></div></div>
   <div class="card"><div class="btns" style="padding-top:16px"><button class="btn sub full" id="reSetup">家族と固定費を入れ直す</button><button class="btn danger full" id="wipe">記入した数字をすべて消す</button></div></div>
-  <div class="ver">家計とライフプラン　v9</div>
+  <div class="ver">家計とライフプラン　v10</div>
 </section>
 </main>
 
 <nav class="tabs">
   <button data-p="home" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></svg>ホーム</button>
-  <button data-p="book"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>家計簿</button>
+  <button data-p="book"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v9h9M12 3a9 9 0 109 9"/></svg>まとめ</button>
   <button class="fab" id="fab" aria-label="記入"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-p="check"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>チェック</button>
   <button data-p="plan"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>計画</button>
+  <button data-p="set"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</button>
 </nav>
 
 <!-- 記入シート -->
 <div class="sheet" id="addSheet"><div class="sc"></div><div class="in">
-  <div class="grab"></div>
-  <div class="seg"><button data-k="e" class="on">支出</button><button data-k="i">収入</button></div>
-  <div class="display"><div class="dot" id="adDot"></div><div><div style="font-weight:700" id="adName"></div><div class="who" id="adMonth"></div></div><div class="v" id="adVal">0<small>円</small></div></div>
-  <button class="scan" id="adScan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8M8 9h5M8 15h6"/></svg>スクショから読み取る</button>
+  <div class="adtop"><button id="adClose">閉じる</button><div class="seg"><button data-k="e" class="on">支出</button><button data-k="i">収入</button></div><button id="adScan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8M8 9h5M8 15h6"/></svg>読み取り</button></div>
   <input type="file" id="adFile" accept="image/*" multiple class="hidden">
   <div class="shotq hidden" id="adQ"></div>
   <div class="scanst hidden" id="adScanSt"><span id="adScanTx"></span><div class="pb"><i id="adScanPb"></i></div></div>
+  <div class="display"><div class="dot" id="adDot"></div><div><div style="font-weight:700" id="adName"></div><div class="who" id="adMonth"></div></div><div class="v" id="adVal">0<small>円</small></div></div>
+  <div class="cands hidden" id="adCands"></div>
   <div class="grid" id="adGrid"></div>
   <input class="txt memo-in" id="adMemo" placeholder="メモ（なくてもOK）">
-  <div class="rates" id="adRates"><button data-r="need">必要</button><button data-r="want">ほしかった</button><button data-r="waste">ムダかも</button></div>
+  <div class="rates hidden" id="adRates"><button data-r="need">必要</button><button data-r="want">ほしかった</button><button data-r="waste">ムダかも</button></div>
   <div class="keys" id="adKeys"></div>
 </div></div>
 
@@ -513,7 +524,7 @@ function closeSheet(id){ $(id).classList.remove('on'); }
 document.querySelectorAll('.sheet .sc').forEach(sc => sc.addEventListener('click', () => sc.parentNode.classList.remove('on')));
 
 // ---------- タブ ----------
-const TITLES = {home:'ホーム', book:'家計簿', check:'チェック', plan:'お金の計画', set:'設定'};
+const TITLES = {home:'ホーム', book:'月のまとめ', check:'チェック', plan:'お金の計画', set:'設定'};
 let tab = 'home', cur = ymNow();
 document.querySelectorAll('nav.tabs button[data-p]').forEach(b => b.addEventListener('click', () => { buzz(); showTab(b.dataset.p); }));
 function showTab(p){
@@ -521,32 +532,53 @@ function showTab(p){
   document.querySelectorAll('nav.tabs button[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p===p));
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id==='s-'+p));
   $('ttl').textContent = TITLES[p];
-  $('msw').classList.toggle('hidden', !(p==='home'||p==='book'||p==='check'));
+  $('msw').classList.toggle('hidden', !(p==='home'||p==='book'));
   $('gearBtn').classList.toggle('hidden', p==='set');
   render(); window.scrollTo(0,0);
 }
 document.querySelectorAll('.morebtn').forEach(b=>b.onclick=()=>{ buzz(); const sc=$('s-'+b.dataset.more), on=!sc.classList.contains('open'); sc.classList.toggle('open',on); b.textContent=on?'たたむ':'くわしく見る'; if (on) render(); });
-function render(){ $('mLabel').textContent = ymLabel(cur); ({home:renderHome, book:renderBook, check:renderCheck, plan:renderPlan, set:renderSet})[tab](); checkBadges(); }
+function render(){ $('mLabel').textContent = ymLabel(cur); ({home:renderHome, book:renderBook, check:renderCheck, plan:renderPlan, set:renderSet})[tab](); }
 $('gearBtn').onclick = () => { buzz(); showTab('set'); };
 $('mPrev').onclick = () => { cur = ymAdd(cur,-1); render(); };
 $('mNext').onclick = () => { cur = ymAdd(cur,1); render(); };
 
 // ---------- ホーム ----------
-function renderHome(){ renderTodo(); renderReal(); renderRings(); renderCal();
-  const mo = S.m[cur] || {i:{},e:{},log:[]};
-  const inc = sumObj(mo.i), exp = sumObj(mo.e), net = inc-exp;
-  $('hInc').textContent = yen(inc)+'円'; $('hExp').textContent = yen(exp)+'円';
-  const hr=new Date().getHours(); $('greet').textContent = hr<5?'おつかれさまです':hr<11?'おはようございます':hr<18?'こんにちは':'おつかれさまです';
-  const st=streak(); $('streak').innerHTML = st ? icon('bolt')+st+'日連続' : '今日から記入しよう';
-  const bs = cur===ymNow() ? budgetState(cur) : null;
-  $('hNet').innerHTML='<span id="hNum"></span><small>円</small>';
-  if (bs) { const left=bs.b-bs.v, dl=daysIn(cur)-new Date().getDate()+1;
-    $('hLb').textContent = left>=0 ? '今月あと使える（予算）' : '予算をこえた額';
-    countUp($('hNum'), Math.abs(left), v=>yen(v)); $('hMeter').style.width=Math.min(100,bs.v/bs.b*100)+'%';
-    $('hFoot').textContent = left>0 ? '1日あたり '+yen(left/dl)+'円（残り'+dl+'日）　収支 '+sign(net)+'円' : '今月の収支 '+sign(net)+'円'; }
-  else { $('hLb').textContent='今月の収支'; countUp($('hNum'), net, v=>sign(v));
-    const pct = inc>0 ? Math.min(100, exp/inc*100) : (exp>0?100:0); $('hMeter').style.width = pct+'%';
-    $('hFoot').textContent = inc>0 ? '収入のうち '+Math.round(exp/inc*100)+'% を使っています' : 'まん中の＋か、下の「家計簿」から記入できます'; }
+const WD=['日','月','火','水','木','金','土'];
+let lastTs=0;
+function renderHome(){ renderTodo();
+  const mo = S.m[cur] || {i:{},e:{},log:[]}, exp = sumObj(mo.e), inc = sumObj(mo.i);
+  $('hLb').textContent = Number(cur.slice(5))+'月に使ったお金';
+  $('hNet').innerHTML = yen(exp)+'<small>円</small>';
+  const bs = budgetState(cur);
+  $('hMeterW').classList.toggle('hidden', !bs);
+  if (bs) { const left=bs.b-bs.v, dl=daysIn(cur)-new Date().getDate()+1; $('hMeter').style.width=Math.min(100,bs.v/bs.b*100)+'%';
+    $('hFoot').innerHTML = left>=0 ? '予算まで あと <b>'+yen(left)+'円</b>'+(cur===ymNow()?'（1日 '+yen(left/dl)+'円）':'') : '予算を <b>'+yen(-left)+'円</b> こえています'; }
+  else $('hFoot').innerHTML = '<button id="hBud">予算を決める</button>'+(inc?'　収入 '+yen(inc)+'円':'');
+  $('hFoot').onclick = () => { renderBudRows(); openSheet('budSheet'); };
+  // 日ごとの記入
+  const log = (mo.log||[]).slice().sort((a,b)=>b.ts-a.ts);
+  if (!log.length) { $('tl').innerHTML = '<div class="card"><div class="empty">下のまん中の＋で記入すると、ここに日ごとに並びます</div></div>'; return; }
+  const days=[]; log.forEach(l=>{ const k=dayKey(l.ts); let d=days[days.length-1]; if (!d||d.k!==k) days.push(d={k, ts:l.ts, list:[]}); d.list.push(l); });
+  $('tl').innerHTML = days.map(d=>{ const dt=new Date(d.ts), tot=d.list.filter(l=>l.k==='e').reduce((a,l)=>a+l.a,0);
+    return '<div class="card"><div class="dh"><b>'+(dt.getMonth()+1)+'月'+dt.getDate()+'日（'+WD[dt.getDay()]+'）</b><span>'+(tot?yen(tot)+'円':'')+'</span></div>'+
+      d.list.map(l=>{ const list=l.k==='i'?S.cats.inc:S.cats.exp, ci=list.findIndex(c=>c.id===l.id), c=list[ci]||{id:'_',n:'（消した項目）'};
+        return '<div class="li'+(l.ts===lastTs?' flash':'')+'" data-ts="'+l.ts+'">'+dotHtml(c,ci)+'<div class="nm"><b>'+esc(c.n)+'</b>'+(l.memo?'<span>'+esc(l.memo)+'</span>':'')+'</div><div class="amt'+(l.k==='i'?' pos':'')+'">'+(l.k==='i'?'+':'')+yen(l.a)+'円</div></div>'; }).join('')+'</div>'; }).join('');
+  lastTs=0;
+  $('tl').querySelectorAll('.li[data-ts]').forEach(el => el.onclick = () => { buzz(); editEntry(Number(el.dataset.ts)); });
+}
+function editEntry(ts){
+  const m=getM(cur), l=m.log.find(x=>x.ts===ts); if (!l) return;
+  const list=l.k==='i'?S.cats.inc:S.cats.exp, c=list.find(x=>x.id===l.id)||{n:'記入'};
+  const addTo=(id,v)=>{ const nv=(m[l.k][id]||0)+v; if (Math.abs(nv)<0.5) delete m[l.k][id]; else m[l.k][id]=nv; };
+  openEdit(c.n+'　'+yen(l.a)+'円', [
+    inRow('金額','円', ()=>l.a, v=>{ if (v>0) { addTo(l.id, v-l.a); l.a=v; } }),
+    txtRow('メモ', ()=>l.memo, v=>l.memo=v)
+  ], x=>{ x.innerHTML='<div class="li"><div class="nm" style="flex:none;width:70px"><b style="font-weight:500">項目</b></div><select class="txt" id="eeCat">'+list.map(o=>'<option value="'+o.id+'">'+esc(o.n)+'</option>').join('')+'</select></div>';
+    const sel=x.querySelector('select'); sel.value=l.id; sel.onchange=()=>{ addTo(l.id,-l.a); l.id=sel.value; addTo(l.id,l.a); save(); }; },
+  ()=>{ addTo(l.id,-l.a); m.log.splice(m.log.indexOf(l),1); toast('消しました'); });
+}
+function renderSummary(){
+  const mo = S.m[cur] || {i:{},e:{},log:[]}; const exp = sumObj(mo.e);
   // 内訳
   const items = S.cats.exp.map((c,i)=>({c,i,v:mo.e[c.id]||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   $('dnSub').textContent = items.length ? items.length+'項目' : '';
@@ -572,17 +604,6 @@ function renderHome(){ renderTodo(); renderReal(); renderRings(); renderCal();
   { const dsum = debts().reduce((a,d)=>{ const v=debtNow(d); return v==null?a:a+v; },0);
     if (dsum>0) { const lb=latestBal(), as=lb?lb.cash+lb.inv:0;
       $('balBox').insertAdjacentHTML('beforeend','<div class="li"><div class="dot" style="background:#64748b">'+icon('bank')+'</div><div class="nm"><b>借入の残り</b><span>今月の見込み</span></div><div class="amt neg">−'+yen(dsum)+'円</div></div><div class="li"><div class="nm"><b>純資産</b><span>貯金＋投資−借入</span></div><div class="amt'+(as-dsum<0?' neg':'')+'" style="font-size:18px">'+sign(as-dsum)+'円</div></div>'); } }
-  // 最近の記入
-  const log = (mo.log||[]).slice().reverse().slice(0,20);
-  if (!log.length) $('logList').innerHTML = '<div class="empty">まん中の＋で記入すると、ここに並びます</div>';
-  else $('logList').innerHTML = log.map(l => { const list = l.k==='i'?S.cats.inc:S.cats.exp; const i = list.findIndex(c=>c.id===l.id); const c = list[i] || {id:'_',n:'（消した項目）'};
-    const d = new Date(l.ts); return '<div class="li" data-ts="'+l.ts+'">'+dotHtml(c,i)+'<div class="nm"><b>'+esc(c.n)+(l.r?'<span class="tg '+l.r+'">'+RATE[l.r]+'</span>':'')+'</b><span>'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(l.memo?'　'+esc(l.memo):'')+'</span></div><div class="amt'+(l.k==='i'?' pos':'')+'">'+(l.k==='i'?'+':'')+yen(l.a)+'円</div></div>'; }).join('');
-  $('logList').querySelectorAll('.li[data-ts]').forEach(el => el.onclick = () => {
-    const m = getM(cur), idx = m.log.findIndex(l=>String(l.ts)===el.dataset.ts); if (idx<0) return; const l = m.log[idx];
-    if (!confirm('この記入（'+yen(l.a)+'円）を取り消しますか？')) return;
-    const nv = (m[l.k][l.id]||0) - l.a; if (Math.abs(nv)<0.5) delete m[l.k][l.id]; else m[l.k][l.id]=nv;
-    m.log.splice(idx,1); save(); renderHome(); toast('取り消しました');
-  });
 }
 function donut(parts, total){
   const R=62, r=44, cx=80, cy=80; let a0=-Math.PI/2, s='<svg width="160" height="160" viewBox="0 0 160 160">';
@@ -608,8 +629,9 @@ function barChart(pts){
 }
 
 // ---------- 記入シート（＋） ----------
-let ad = {k:'e', id:null, v:'', memo:''};
-$('fab').onclick = () => { buzz(); shotQ=[]; shotTot=0; $('adQ').classList.add('hidden'); ad = {k:'e', id:null, v:'', r:null}; $('adMemo').value=''; drawAdd(); openSheet('addSheet'); };
+let ad = {k:'e', id:null, v:'', memo:''}, adFixed=false;
+const FIXED=['rent','car','loan','util','tel','ins'];
+$('fab').onclick = () => { buzz(); shotQ=[]; shotTot=0; adFixed=false; $('adQ').classList.add('hidden'); $('adCands').classList.add('hidden'); ad = {k:'e', id:null, v:'', r:null}; $('adMemo').value=''; drawAdd(); openSheet('addSheet'); };
 document.querySelectorAll('#adRates button').forEach(b => b.onclick = () => { buzz(); ad.r = ad.r===b.dataset.r ? null : b.dataset.r; drawAdd(); });
 document.querySelectorAll('#addSheet .seg button').forEach(b => b.onclick = () => { ad.k=b.dataset.k; ad.id=null; drawAdd(); });
 const KEYS = ['1','2','3','4','5','6','7','8','9','00','0','del'];
@@ -621,13 +643,15 @@ function drawAdd(){
   document.querySelectorAll('#addSheet .seg button').forEach(b=>b.classList.toggle('on', b.dataset.k===ad.k));
   const list = ad.k==='i' ? S.cats.inc : S.cats.exp;
   if (!ad.id || !list.find(c=>c.id===ad.id)) ad.id = (ad.k==='e' ? (list.find(c=>c.id==='food')||list[0]) : list[0] || {}).id;
-  $('adGrid').innerHTML = list.map((c,i)=>'<button data-id="'+c.id+'" class="'+(c.id===ad.id?'on':'')+'" style="color:'+look(c,i)[1]+'">'+dotHtml(c,i)+'<span style="color:var(--'+(c.id===ad.id?'txt':'sub')+')">'+esc(c.n.replace(/（.*）/,''))+'</span></button>').join('');
-  $('adGrid').querySelectorAll('button').forEach(b => b.onclick = () => { buzz(); ad.id=b.dataset.id; drawAdd(); });
+  const show = ad.k==='i' ? list : list.filter(c=>adFixed || !FIXED.includes(c.id) || c.id===ad.id);
+  $('adGrid').innerHTML = show.map(c=>{ const i=list.indexOf(c); return '<button data-id="'+c.id+'" class="'+(c.id===ad.id?'on':'')+'" style="color:'+look(c,i)[1]+'">'+dotHtml(c,i)+'<span style="color:var(--'+(c.id===ad.id?'txt':'sub')+')">'+esc(c.n.replace(/（.*）/,''))+'</span></button>'; }).join('')
+    + (ad.k==='e' && !adFixed ? '<button data-fx="1" style="color:#64748b"><div class="dot" style="background:#64748b;opacity:.55">'+icon('dots')+'</div><span>固定費など</span></button>' : '');
+  $('adGrid').querySelectorAll('button').forEach(b => b.onclick = () => { buzz(); if (b.dataset.fx) adFixed=true; else ad.id=b.dataset.id; drawAdd(); });
   const i = list.findIndex(c=>c.id===ad.id), c = list[i];
   $('adDot').outerHTML = c ? dotHtml(c,i).replace('class="dot"','class="dot" id="adDot"') : '<div class="dot" id="adDot"></div>';
   $('adName').textContent = c ? c.n : '';
   $('adMonth').textContent = ymLabel(cur)+'に記入';
-  $('adRates').classList.toggle('hidden', ad.k!=='e');
+
   document.querySelectorAll('#adRates button').forEach(b=>b.classList.toggle('on', b.dataset.r===ad.r));
   drawVal();
 }
@@ -635,9 +659,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   const v = Number(ad.v||0); if (!v || !ad.id) { toast('金額を入れてください'); return; }
   const m = getM(cur); m[ad.k][ad.id] = (m[ad.k][ad.id]||0) + v;
   const ent = {ts:Date.now(), k:ad.k, id:ad.id, a:v, memo:$('adMemo').value.trim()}; if (ad.k==='e' && ad.r) ent.r = ad.r; m.log.push(ent);
-  save(); buzz(); closeSheet('addSheet');
+  save(); buzz(); closeSheet('addSheet'); lastTs=ent.ts;
   const list = ad.k==='i'?S.cats.inc:S.cats.exp; const c=list.find(x=>x.id===ad.id);
-  toast(c.n+' '+yen(v)+'円を記入しました'); render();
+  toast(c.n+' '+yen(v)+'円を記入しました'); showTab('home');
   if (shotQ.length) setTimeout(()=>{ ad={k:'e', id:null, v:'', r:null}; $('adMemo').value=''; drawAdd(); openSheet('addSheet'); nextShot(); }, 450);
   else { shotTot=0; $('adQ').classList.add('hidden'); }
 }});
@@ -846,7 +870,7 @@ function cleanLine(l){
     .replace(/[ \t]+/g,' ').trim();
 }
 function findAmount(lines){ // lines: [{t, bbox}]
-  let best = null;
+  let best = null; const cands=[];
   lines.forEach((ln, li) => { const l = ln.t;
     if (/\d{1,2}:\d{2}|\d{4}[\/年.-]\d{1,2}|\d{1,2}[\/月]\d{1,2}|電話|TEL|〒|No\.|番号|ID/i.test(l) && !/[¥円]/.test(l)) return;
     const re = /(¥)?\s*(-?\d{1,3}(?:,\d{3})+|-?\d{2,7})\s*(円)?/g; let m;
@@ -859,9 +883,10 @@ function findAmount(lines){ // lines: [{t, bbox}]
       if (/ポイント|残高|付与|釣|預り|預かり|税|対象|割引|クーポン|上限|チャージ/.test(l)) sc -= 4;
       if (/小計/.test(l)) sc -= 1;
       if (!m[1] && !m[3] && !m[2].includes(',') && v < 100) sc -= 3;
-      if (!best || sc > best.sc || (sc === best.sc && v > best.v)) best = {v, sc, ln};
+      cands.push({v,sc}); if (!best || sc > best.sc || (sc === best.sc && v > best.v)) best = {v, sc, ln};
     }
   });
+  if (best) best.cands = cands.filter(c=>c.v>=50).sort((a,b)=>b.sc-a.sc||b.v-a.v).map(c=>c.v);
   return best;
 }
 function findItems(lines){ // 「明細　〇円」が並んでいる画面
@@ -903,9 +928,15 @@ async function readShot(cv){
   const best = findAmount(lines); let amount = best ? best.v : null;
   if (best && best.ln.bbox) { const r = await refineAmount(w, cv, best.ln.bbox); if (r && String(r).length >= String(amount).length) amount = r; }
   const all = lines.map(x=>x.t).join(' '); let cat=null; for (const [re,id] of GUESS) if (re.test(all)) { cat=id; break; }
-  return { items: findItems(lines), amount, store: findStore(lines).replace(/[|｜]/g,'').slice(0,30), cat, text: all };
+  const cands=[...new Set([amount].concat(best?best.cands:[]).filter(Boolean))].slice(0,4);
+  return { cands, items: findItems(lines), amount, store: findStore(lines).replace(/[|｜]/g,'').slice(0,30), cat, text: all };
 }
 $('adScan').onclick = () => { if (!ocrBusy) $('adFile').click(); };
+$('adClose').onclick = () => { buzz(); shotQ=[]; shotTot=0; closeSheet('addSheet'); };
+function showCands(cs){ const el=$('adCands'); if (!cs || cs.length<2) { el.classList.add('hidden'); return; }
+  el.innerHTML='<span>ちがうときは</span>'+cs.map(v=>'<button data-v="'+v+'" class="'+(String(Math.round(v))===ad.v?'on':'')+'">'+yen(v)+'円</button>').join('');
+  el.classList.remove('hidden');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ buzz(); ad.v=String(Math.round(+b.dataset.v)); drawVal(); el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); }
 let shotQ=[], shotTot=0;
 function nextShot(){ const f=shotQ.shift(); const q=$('adQ');
   if (shotTot>1) { q.textContent=(shotTot-shotQ.length)+'枚目 / '+shotTot+'枚　記入すると次の画像に進みます'; q.classList.remove('hidden'); } else q.classList.add('hidden');
@@ -921,7 +952,7 @@ async function scanFile(f){
     const cv = await prepImage(f); const w = await getOcr(); w._prog = prog;
     const r = await readShot(cv);
     if (r.items.length>=2) { closeSheet('addSheet'); openMulti(r.items); }
-    else if (r.amount) { ad.v = String(Math.round(r.amount)); if (r.store && !$('adMemo').value) $('adMemo').value = r.store; if (r.cat && ad.k==='e' && S.cats.exp.find(c=>c.id===r.cat)) ad.id = r.cat; drawAdd(); buzz();
+    else if (r.amount) { ad.v = String(Math.round(r.amount)); if (r.store && !$('adMemo').value) $('adMemo').value = r.store; if (r.cat && ad.k==='e' && S.cats.exp.find(c=>c.id===r.cat)) ad.id = r.cat; drawAdd(); showCands(r.cands); buzz();
       toast(yen(r.amount)+'円を読み取りました。合っているか確かめてから記入してください'); }
     else toast('金額が見つかりませんでした。キーで入れてください');
   } catch(err) { console.error(err); toast('読み取りに失敗しました。電波のある所でもう一度試してください'); }
@@ -947,7 +978,7 @@ function drawMulti(){
 function mlSum(){ const on=mlItems.filter(x=>x.on&&x.v>0); $('mlSub').textContent=mlItems.length+'件 読み取りました。いらない行はチェックを外してください'; $('mlOk').textContent='まとめて'+on.length+'件を記入する（'+yen(on.reduce((a,x)=>a+x.v,0))+'円）'; }
 $('mlOk').onclick=()=>{ const on=mlItems.filter(x=>x.on&&x.v>0); if (!on.length) { toast('記入する行がありません'); return; }
   const m=getM(cur), t=Date.now(); on.forEach((x,k)=>{ m.e[x.id]=(m.e[x.id]||0)+x.v; m.log.push({ts:t+k, k:'e', id:x.id, a:x.v, memo:x.n}); });
-  save(); buzz(); closeSheet('multiSheet'); toast(on.length+'件 '+yen(on.reduce((a,x)=>a+x.v,0))+'円を記入しました'); render();
+  save(); buzz(); closeSheet('multiSheet'); toast(on.length+'件 '+yen(on.reduce((a,x)=>a+x.v,0))+'円を記入しました'); showTab('home');
   if (shotQ.length) setTimeout(()=>{ ad={k:'e', id:null, v:'', r:null}; $('adMemo').value=''; drawAdd(); openSheet('addSheet'); nextShot(); }, 450);
   else shotTot=0; };
 
@@ -1077,7 +1108,6 @@ function renderTodo(){
   const un=(m.log||[]).filter(l=>l.k==='e'&&!l.r).length; if (un) items.push(['振り返りが'+un+'件','チェックで「必要／ムダかも」を付ける','check']);
   const nm=Number(cur.slice(5)), nx=nm%12+1;
   annual().filter(a=>a.amt && (a.mo===nm||a.mo===nx)).forEach(a=>items.push([a.mo+'月：'+a.n+' '+yen(a.amt)+'円', a.mo===nm?'今月の支払い':'来月の支払い','plan']));
-  if (!(m.log||[]).some(l=>dayKey(l.ts)===dayKey(Date.now())) && new Date().getHours()>=19) items.push(['今日の記入がまだです','＋から1つ記入すると、連続記録がつながります','today']);
   { const done=m.done||{}, yr=Number(cur.slice(0,4));
     const SEASON={12:[['nenmatsu','年末調整の書類を出す','住宅ローン控除・保険料控除。会社の担当に確認'],['furusato','ふるさと納税を済ませる','12/31まで。住宅ローン控除の額を入れて上限を計算']],
       1:[['onestop','ふるさと納税のワンストップ申請','1/10必着。確定申告をするなら要らない'],['gensen','源泉徴収票を確かめる','「住宅借入金等特別控除の額」に数字が入っているか']],
@@ -1089,12 +1119,12 @@ function renderTodo(){
   const days=S.lastBk?Math.floor((Date.now()-S.lastBk)/86400000):null; if (days==null||days>=31) items.push(['バックアップを作る', days==null?'まだ一度も作っていません':days+'日前が最後です','set']);
   box.classList.toggle('hidden', !items.length);
   const ic = {prev:'piggy', saved:'piggy', check:'tag', plan:'bank', set:'shield'};
-  const extra = items.length-3; if (extra>0 && !todoAll) items.splice(3);
+  const extra = items.length-1; if (extra>0 && !todoAll) items.splice(1);
   $('todoList').innerHTML = items.map(it=>'<div class="li" data-a="'+it[2]+'" style="cursor:pointer"><div class="dot" style="background:'+(it[2]==='saved'?'#2a9d8f':'#5b7c99')+'">'+icon(ic[it[2]]||'tag')+'</div><div class="nm"><b>'+esc(it[0])+'</b><span>'+esc(it[1])+'</span></div>'+(it[2]==='saved'||it[2].startsWith('done:')?'<button class="chip">済み</button>':'<svg class="ic" viewBox="0 0 24 24" style="color:var(--sub)"><path d="M9 6l6 6-6 6"/></svg>')+'</div>').join('');
   if (extra>0) $('todoList').insertAdjacentHTML('beforeend','<div class="li" id="todoMore" style="cursor:pointer;justify-content:center;color:var(--navy);font-weight:700;font-size:13.5px">'+(todoAll?'たたむ':'ほか'+extra+'件を見る')+'</div>');
   $('todoList').querySelectorAll('.li').forEach(el => el.onclick = () => { const a=el.dataset.a; buzz();
     if (el.id==='todoMore') { todoAll=!todoAll; renderTodo(); return; }
-    if (a==='saved') { getM(cur).saved=true; save(); confetti(); toast('先取りできました'); renderHome(); checkBadges(); }
+    if (a==='saved') { getM(cur).saved=true; save(); toast('先取りできました'); renderHome(); }
     else if (a.startsWith('done:')) { const mm=getM(cur); mm.done=Object.assign({}, mm.done, {[a.slice(5)]:true}); save(); toast('済みにしました'); renderHome(); }
     else if (a==='prev') { cur=prev; showTab('book'); toast(ymLabel(prev)+'の月末の残高を入れてください'); }
     else if (a==='today') $('fab').click();
@@ -1110,7 +1140,7 @@ function renderReal(){
 
 // ---------- 家計簿 ----------
 function setVal(kind, id, v){ const mo=getM(cur); if (v==null) delete mo[kind][id]; else mo[kind][id]=v; save(); }
-function renderBook(){
+function renderBook(){ renderSummary(); renderReal();
   const build = (wrap, list, kind) => {
     wrap.innerHTML = '';
     list.forEach((c,i) => { const r=document.createElement('div'); r.className='li';
