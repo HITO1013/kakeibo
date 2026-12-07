@@ -153,6 +153,22 @@ nav.tabs .fab:active{transform:scale(.94)}
 .warn{background:color-mix(in srgb,#e0a400 14%,var(--card));color:var(--txt);font-size:13px;padding:12px 14px;border-radius:14px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
 .ver{text-align:center;color:var(--sub);font-size:11px;padding:6px}
 .hidden{display:none!important}
+.lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 28px calc(env(safe-area-inset-bottom) + 10px)}
+.lock.on{display:flex}
+.lock .logo{width:66px;height:66px;border-radius:17px;background:var(--hero);color:#fff;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:800;margin-bottom:16px;box-shadow:0 8px 24px rgba(31,58,95,.3)}
+.lock .msg{font-size:17px;font-weight:700;margin-bottom:6px}
+.lock .sub{font-size:12.5px;color:var(--sub);min-height:36px;text-align:center;line-height:1.5}
+.pins{display:flex;gap:18px;margin:6px 0 30px}
+.pins i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid var(--navy);background:transparent}
+.pins i.f{background:var(--navy)}
+.pins.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.lock .keys{width:100%;max-width:290px;gap:12px}
+.lock .keys button{height:60px;font-size:24px;background:var(--card);box-shadow:var(--shadow)}
+.lock .keys button.blank{visibility:hidden}
+.lock .links{display:flex;gap:22px;margin-top:20px}
+.lock .links button{border:0;background:none;color:var(--sub);font-size:12.5px;text-decoration:underline;padding:6px}
+.lock.cover .msg,.lock.cover .sub,.lock.cover .pins,.lock.cover .keys,.lock.cover .links{visibility:hidden}
 </style>
 </head>
 <body>
@@ -206,15 +222,19 @@ nav.tabs .fab:active{transform:scale(.94)}
 <!-- 設定 -->
 <section class="screen" id="s-set">
   <div class="warn hidden" id="bkWarn"></div>
+  <div class="card"><div class="hd"><h2>セキュリティ</h2></div>
+    <div class="li"><div class="nm"><b>アプリの暗証番号</b><span>開くときと、1分以上ほかのアプリを使ったあとに聞きます</span></div><button class="chip" id="secPin">変える</button></div>
+    <div class="li"><div class="nm"><b>バックアップのパスワード</b><span id="secBkSt"></span></div><button class="chip" id="secBk">設定</button></div>
+    <div class="li"><div class="nm"><b>今すぐロックする</b></div><button class="chip" id="secLockNow">ロック</button></div></div>
   <div class="card"><div class="hd"><h2>バックアップ</h2></div>
-    <div class="pad" style="padding-top:2px;font-size:13px;color:var(--sub)">数字はこのiPhoneの中だけに保存しています。月に1回はバックアップを作って「ファイル」かiCloud Driveに保存してください。</div>
+    <div class="pad" style="padding-top:2px;font-size:13px;color:var(--sub)">数字はこのiPhoneの中だけに保存しています。月に1回はバックアップを作って「ファイル」かiCloud Driveに保存してください。バックアップはパスワードで暗号化されます。</div>
     <div class="btns"><button class="btn" id="bkMake" style="flex:1">バックアップを作る</button><label class="btn sub" style="flex:1">戻す<input type="file" id="bkLoad" accept="application/json,.json" class="hidden"></label></div></div>
   <div class="card"><div class="hd"><h2>収入の項目</h2></div><div id="catInc"></div>
     <div class="li"><input class="txt" id="newInc" placeholder="新しい項目"><button class="chip" id="addInc">追加</button></div></div>
   <div class="card"><div class="hd"><h2>支出の項目</h2><small>見通しでの扱い</small></div><div id="catExp"></div>
     <div class="li"><input class="txt" id="newExp" placeholder="新しい項目"><button class="chip" id="addExp">追加</button></div></div>
   <div class="card"><div class="btns" style="padding-top:16px"><button class="btn sub full" id="reSetup">家族と固定費を入れ直す</button><button class="btn danger full" id="wipe">記入した数字をすべて消す</button></div></div>
-  <div class="ver">家計とライフプラン　v2</div>
+  <div class="ver">家計とライフプラン　v3</div>
 </section>
 </main>
 
@@ -244,6 +264,31 @@ nav.tabs .fab:active{transform:scale(.94)}
   <div id="setupRows" style="margin:0 -16px"></div>
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sub" style="flex:1" id="setupLater">あとで</button><button class="btn" style="flex:2" id="setupOk">保存する</button></div>
 </div></div>
+
+<div class="sheet" id="pwSheet"><div class="sc"></div><div class="in">
+  <div class="grab"></div>
+  <h3 id="pwTitle"></h3>
+  <div id="pwNote" style="font-size:13px;color:var(--sub);margin-bottom:10px;line-height:1.5"></div>
+  <input class="txt" type="password" id="pw1" autocomplete="off" style="margin-bottom:8px">
+  <input class="txt" type="password" id="pw2" autocomplete="off" placeholder="もう一度" style="margin-bottom:12px">
+  <div style="display:flex;gap:10px"><button class="btn sub" style="flex:1" id="pwCancel">やめる</button><button class="btn" style="flex:2" id="pwOk">OK</button></div>
+</div></div>
+
+<div class="sheet" id="bkSheet"><div class="sc"></div><div class="in">
+  <div class="grab"></div>
+  <h3>バックアップの準備ができました</h3>
+  <div style="font-size:13px;color:var(--sub);margin-bottom:12px;line-height:1.5">「保存する」を押して、「"ファイル"に保存」からiCloud Driveなどに保存してください。LINEやメールでは送らないでください。</div>
+  <button class="btn full" id="bkSave">保存する</button>
+</div></div>
+
+<div class="lock" id="lock">
+  <div class="logo">家</div>
+  <div class="msg" id="lkMsg"></div>
+  <div class="sub" id="lkSub"></div>
+  <div class="pins" id="lkPins"><i></i><i></i><i></i><i></i></div>
+  <div class="keys" id="lkKeys"></div>
+  <div class="links"><button id="lkForgot">暗証番号を忘れたとき</button><button id="lkCancel">やめる</button></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -580,24 +625,48 @@ function renderSet(){
     if (kind) r.querySelector('select').onchange=e=>{ c.k=e.target.value; save(); };
     r.querySelector('button').onclick=()=>{ if (!confirm('「'+c.n+'」を消しますか？（記入した数字は残ります）')) return; list.splice(i,1); save(); renderSet(); };
     return r; };
+  $('secBkSt').textContent = SEC.bkPass ? '設定済み（次のバックアップから使います）' : 'まだ（初めてバックアップを作るときに決めます）';
+  $('secBk').textContent = SEC.bkPass ? '変える' : '設定';
   $('catInc').innerHTML=''; S.cats.inc.forEach((_,i)=>$('catInc').appendChild(catRow(S.cats.inc,i,false)));
   $('catExp').innerHTML=''; S.cats.exp.forEach((_,i)=>$('catExp').appendChild(catRow(S.cats.exp,i,true)));
 }
 const newId = () => 'c'+Date.now().toString(36);
 $('addInc').onclick = () => { const v=$('newInc').value.trim(); if (!v) return; S.cats.inc.push({id:newId(),n:v}); $('newInc').value=''; save(); renderSet(); };
 $('addExp').onclick = () => { const v=$('newExp').value.trim(); if (!v) return; S.cats.exp.push({id:newId(),n:v,k:'life'}); $('newExp').value=''; save(); renderSet(); };
+let bkFile = null;
 $('bkMake').onclick = async () => {
+  if (!SEC.bkPass) {
+    const pw = await askPw({title:'バックアップのパスワードを決める', note:'6文字以上。バックアップから戻すときに必要です。忘れると戻せないので、メモしておいてください。', confirm:true});
+    if (!pw) return; SEC.bkPass = pw; saveSec();
+  }
+  toast('暗号化しています…');
   const d=new Date(), name='家計バックアップ_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
-  const blob=new Blob([JSON.stringify(S)],{type:'application/json'}), file=new File([blob],name,{type:'application/json'});
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await aesKey(SEC.bkPass, salt);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(S)));
+  const body=JSON.stringify({kakeibo:'enc1', salt:b64(salt), iv:b64(iv), data:b64(ct)});
+  bkFile = new File([body], name, {type:'application/json'});
+  openSheet('bkSheet');
+};
+$('bkSave').onclick = async () => {
+  if (!bkFile) return; const f = bkFile;
   try {
-    if (navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:name});
-    else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
-    S.lastBk=Date.now(); save(); renderSet(); toast('バックアップを作りました');
+    if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f], title:f.name});
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); }
+    S.lastBk=Date.now(); save(); closeSheet('bkSheet'); bkFile=null; renderSet(); toast('バックアップを作りました');
   } catch(e){ if (e.name!=='AbortError') toast('うまく保存できませんでした'); }
 };
 $('bkLoad').onchange = e => {
   const f=e.target.files[0]; if (!f) return;
-  const rd=new FileReader(); rd.onload=()=>{ try { const d=JSON.parse(rd.result); if (!d.cats||!d.m) throw 0;
+  const rd=new FileReader(); rd.onload=async ()=>{ try { let d=JSON.parse(rd.result);
+      if (d.kakeibo==='enc1') {
+        const pw = await askPw({title:'バックアップのパスワード', note:'このバックアップを作ったときのパスワードを入れてください。', confirm:false});
+        if (!pw) return;
+        try { const key=await aesKey(pw, unb64(d.salt)); const pt=await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(d.iv)}, key, unb64(d.data)); d=JSON.parse(new TextDecoder().decode(pt)); }
+        catch(_) { toast('パスワードが違います'); return; }
+        if (!SEC.bkPass) { SEC.bkPass = pw; saveSec(); }
+      }
+      if (!d.cats||!d.m) throw 0;
       if (!confirm('今の数字を、このバックアップの内容に置き換えますか？')) return;
       S=d; S.plan=Object.assign(JSON.parse(JSON.stringify(DEF_PLAN)), S.plan||{}); save(); toast('戻しました'); showTab('home');
     } catch(_){ toast('このファイルは読めませんでした'); } }; rd.readAsText(f); e.target.value='';
@@ -611,8 +680,76 @@ $('setupLater').onclick = () => { S.setup=true; save(); closeSheet('setupSheet')
 $('setupOk').onclick = () => { document.activeElement && document.activeElement.blur(); S.plan.base=new Date().getFullYear(); S.setup=true; save(); closeSheet('setupSheet'); toast('保存しました'); render(); };
 $('reSetup').onclick = openSetup;
 
+// ---------- セキュリティ ----------
+const SKEY = 'kakeibo_sec';
+let SEC; try { SEC = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch(e) { SEC = {}; }
+function saveSec(){ localStorage.setItem(SKEY, JSON.stringify(SEC)); }
+function b64(buf){ const a=new Uint8Array(buf); let s=''; for (let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null, a.subarray(i,i+0x8000)); return btoa(s); }
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function pbkdfBase(pass){ return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits','deriveKey']); }
+async function aesKey(pass, salt){ return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:310000, hash:'SHA-256'}, await pbkdfBase(pass), {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']); }
+async function pinHash(pin, salt){ return b64(await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'}, await pbkdfBase(pin), 256)); }
+function askPw(o){ return new Promise(res => {
+  $('pwTitle').textContent=o.title; $('pwNote').textContent=o.note||''; $('pw1').value=$('pw2').value='';
+  $('pw1').placeholder = o.confirm ? 'パスワード（6文字以上）' : 'パスワード'; $('pw2').classList.toggle('hidden', !o.confirm);
+  openSheet('pwSheet'); setTimeout(()=>$('pw1').focus(), 120);
+  $('pwOk').onclick = () => { const a=$('pw1').value;
+    if (o.confirm) { if (a.length<6) { toast('6文字以上にしてください'); return; } if (a!==$('pw2').value) { toast('2回の入力が違います'); return; } }
+    if (!a) return; closeSheet('pwSheet'); res(a); };
+  $('pwCancel').onclick = () => { closeSheet('pwSheet'); res(null); };
+}); }
+const lk = {mode:'', buf:'', first:'', fails:0, until:0, cancel:false, busy:false};
+$('lkKeys').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>'<button data-k="'+k+'"'+(k===''?' class="blank"':'')+'>'+(k==='del'?'<svg class="ic" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12zM18 9l-6 6M12 9l6 6"/></svg>':k)+'</button>').join('');
+function showLock(mode, cancel){ lk.mode=mode; lk.buf=''; lk.cancel=!!cancel; $('lock').classList.remove('cover'); $('lock').classList.add('on'); document.activeElement && document.activeElement.blur && document.activeElement.blur(); lkDraw(); }
+function hideLock(){ $('lock').classList.remove('on','cover'); lk.mode=''; }
+function lkDraw(sub){
+  const M = {unlock:'暗証番号を入力', set1:'暗証番号を決める（4けた）', set2:'もう一度入力'};
+  $('lkMsg').textContent = M[lk.mode] || '';
+  const wait = lk.until - Date.now();
+  $('lkSub').textContent = sub || (wait>0 ? Math.ceil(wait/1000)+'秒たってから入れてください' : lk.mode==='set1' ? 'このアプリを開くときに使います' : '');
+  $('lkPins').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('f', i<lk.buf.length));
+  $('lkForgot').classList.toggle('hidden', lk.mode!=='unlock'); $('lkCancel').classList.toggle('hidden', !lk.cancel);
+}
+function lkShake(sub){ const p=$('lkPins'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){} lk.buf=''; lkDraw(sub); }
+$('lkKeys').querySelectorAll('button').forEach(b => b.onclick = async () => {
+  if (lk.busy || Date.now() < lk.until) { lkDraw(); return; }
+  const k=b.dataset.k; buzz();
+  if (k==='del') { lk.buf=lk.buf.slice(0,-1); lkDraw(); return; }
+  if (!k || lk.buf.length>=4) return;
+  lk.buf += k; lkDraw(); if (lk.buf.length<4) return;
+  lk.busy = true;
+  try {
+    if (lk.mode==='unlock') {
+      if (await pinHash(lk.buf, unb64(SEC.pinSalt)) === SEC.pinHash) { lk.fails=0; hideLock(); }
+      else { lk.fails++; if (lk.fails>=5) { lk.until=Date.now()+30000; lk.fails=0; setTimeout(()=>lk.mode&&lkDraw(),30200); } lkShake(lk.until>Date.now()?'5回まちがえたので30秒待ってください':'暗証番号が違います'); }
+    } else if (lk.mode==='set1') { lk.first=lk.buf; lk.mode='set2'; lk.buf=''; lkDraw(); }
+    else if (lk.mode==='set2') {
+      if (lk.buf===lk.first) { const salt=crypto.getRandomValues(new Uint8Array(16)); SEC.pinSalt=b64(salt); SEC.pinHash=await pinHash(lk.buf, salt); saveSec(); hideLock(); toast('暗証番号を決めました'); }
+      else { lk.mode='set1'; lkShake('2回の入力が違いました。もう一度決めてください'); }
+    }
+  } finally { lk.busy=false; }
+});
+$('lkCancel').onclick = () => hideLock();
+$('lkForgot').onclick = () => {
+  if (!confirm('暗証番号をリセットするには、このiPhoneの家計の数字をいったん全部消す必要があります。消したあと、設定の「戻す」からバックアップを戻せます（バックアップのパスワードが必要です）。')) return;
+  if (!confirm('本当に全部消して、暗証番号をリセットしますか？')) return;
+  localStorage.removeItem(KEY); localStorage.removeItem(SKEY); location.reload();
+};
+$('secPin').onclick = () => showLock('set1', true);
+$('secBk').onclick = async () => { const pw = await askPw({title:'バックアップのパスワード', note:'6文字以上。次に作るバックアップから使います。前に作ったバックアップは前のパスワードで戻します。', confirm:true}); if (!pw) return; SEC.bkPass=pw; saveSec(); renderSet(); toast('パスワードを決めました'); };
+$('secLockNow').onclick = () => { if (SEC.pinHash) showLock('unlock'); else showLock('set1', true); };
+// ほかのアプリに切り替えたら中身を隠し、1分以上たっていたら暗証番号を聞く
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); if (!$('lock').classList.contains('on')) $('lock').classList.add('on','cover'); }
+  else if ($('lock').classList.contains('cover')) {
+    if (SEC.pinHash && Date.now()-hiddenAt > 60000) showLock('unlock'); else hideLock();
+  }
+});
+
 render();
 if (!S.setup) openSetup();
+if (SEC.pinHash) showLock('unlock'); else if (crypto.subtle) showLock('set1');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
